@@ -1,0 +1,48 @@
+<div
+  class="system-alert-strip"
+  *ngIf="activeAlert"
+  [ngClass]="getTypeClass(activeAlert)"
+  (click)="onClick()"
+  (mouseenter)="pause()"
+  (mouseleave)="resume()"
+>
+  <div class="alert-media">
+    <ion-img
+      *ngIf="activeAlert.image"
+      [src]="activeAlert.image"
+      class="alert-image"
+    ></ion-img>
+
+    <ion-icon
+      *ngIf="!activeAlert.image"
+      [name]="activeAlert.icon || getDefaultIcon(activeAlert)"
+    ></ion-icon>
+  </div>
+
+  <div class="alert-content">
+    <strong>{{ activeAlert.title }}</strong>
+    <span *ngIf="activeAlert.subtitle">{{ activeAlert.subtitle }}</span>
+  </div>
+
+  <div class="alert-actions">
+    <button
+      type="button"
+      class="dismiss-btn"
+      *ngIf="activeAlert.dismissible"
+      (click)="dismiss($event)"
+    >
+      <ion-icon name="close-outline"></ion-icon>
+    </button>
+
+    <ion-icon class="alert-arrow" name="chevron-forward-outline"></ion-icon>
+  </div>
+
+  <div class="alert-indicators" *ngIf="showIndicators && visibleAlerts.length > 1">
+    <button
+      type="button"
+      *ngFor="let item of visibleAlerts; let i = index"
+      [class.active]="i === activeIndex"
+      (click)="goTo(i); $event.stopPropagation()"
+    ></button>
+  </div>
+</div>

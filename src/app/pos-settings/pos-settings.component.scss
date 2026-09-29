@@ -1,0 +1,87 @@
+.setting-block {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --min-height: auto;
+  align-items: stretch;
+}
+
+.setting-block-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 0;
+}
+
+.setting-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+  color: var(--ion-color-dark, #111);
+}
+
+.setting-subtitle {
+  display: block;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: normal;
+  word-break: break-word;
+  color: var(--ion-color-medium, #6b7280);
+}
+
+.setting-value {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ion-color-step-700, #444);
+}
+
+.setting-control {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+}
+
+.setting-control.full-width {
+  justify-content: stretch;
+}
+
+.setting-control.full-width ion-range,
+.setting-control.full-width ion-input,
+.setting-control.full-width ion-button {
+  width: 100%;
+}
+
+ion-item.setting-block::part(native) {
+  padding-left: 0;
+  padding-right: 0;
+  align-items: stretch;
+}
+
+.action-block {
+  margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+  .setting-title {
+    font-size: 13px;
+  }
+
+  .setting-subtitle {
+    font-size: 11px;
+  }
+
+  .setting-value {
+    font-size: 12px;
+  }
+}

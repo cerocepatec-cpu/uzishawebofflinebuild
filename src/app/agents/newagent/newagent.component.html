@@ -1,0 +1,78 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-icon name="chevron-back-outline" (click)="appserv.closemodal()" slot="start"></ion-icon>
+      <ion-text>{{userSent?'Modifier agent':'Nouvel agent'}}</ion-text>
+      <ion-chip *ngIf="userSent" slot="end">
+        Rôle:{{userSent.role_title?userSent.role_title:userSent.role_description}}
+      </ion-chip>
+      <ion-chip [disabled]="!agentform.valid" slot="end" color="secondary" (click)="addnewagent()">
+        <ion-icon name="checkmark-outline" color="primary" size="large" ></ion-icon>
+      </ion-chip>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" *ngIf="showcreatingprogress" mode="ios"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody" [fullscreen]="true">
+  <br>
+  <div class="mobileform">
+    <form class="" [formGroup]="agentform">
+      <ion-card mode="ios" class="ion-padding-top ion-padding-bottom">
+        <ion-item lines="full" mode="ios">
+          <ion-select class="font-size-12"  color="primary" label="Role:" placeholder=" "(ionChange)="roleChange($event)" (ionCancel)="roleCancel()" (ionDismiss)="roleDismiss()">
+            <ion-select-option *ngFor="let role of listroles" [value]="role">{{role.title | titlecase}}</ion-select-option>
+          </ion-select>
+          <ion-icon name="add-circle-outline" size="large" slot="end" (click)="pickroles()"></ion-icon>
+        </ion-item>
+        <ion-item lines="none" mode="ios">
+          <ion-text class="font-size-12 ion-padding-start" slot="start" color="primary" >Dépôt : <ion-note>{{actualdeposit.name | titlecase}}</ion-note></ion-text>
+          <ion-icon name="add-circle-outline" size="large" slot="end" (click)="pickdeposit()"></ion-icon>
+        </ion-item>
+      </ion-card>
+      <ion-card mode="ios" class="ion-padding-top ion-padding-bottom">
+        <ion-text class="font-size-12 ion-padding-start" color="primary">Statut</ion-text>
+        <br>
+        <ion-segment formControlName="status" mode="ios">
+          <ion-segment-button value="enabled" (click)="changestatus('enabled')">Activé</ion-segment-button>
+          <ion-segment-button value="disabled" (click)="changestatus('disabled')">Désactivé</ion-segment-button>
+        </ion-segment>
+      </ion-card>
+      <ion-card mode="ios" class="ion-padding-top">
+        <ion-text class="font-size-12" color="primary ion-padding-start">Informations de base</ion-text>
+        <ion-item lines="full" class="font-size-12">
+          <ion-input formControlName="user_name" placeholder="Nom (*)"></ion-input>
+        </ion-item>
+        <ion-item lines="none" class="font-size-12">
+          <ion-input formControlName="note" placeholder="Note"></ion-input>
+        </ion-item>
+      </ion-card>
+      <ion-card mode="ios" class="ion-padding-top" *ngIf="!userSent">
+        <ion-text class="font-size-12" color="primary ion-padding-start">Confidentialité</ion-text>
+          <ion-item lines="full" class="font-size-12">
+            <ion-input type="password" formControlName="user_password" placeholder="Mot de passe"></ion-input>
+          </ion-item>
+          <ion-item lines="none" class="font-size-12">
+            <ion-input type="password" formControlName="user_password2" placeholder="Valider mot de passe"></ion-input>
+          </ion-item>
+      </ion-card>
+      <ion-card mode="ios">
+        <ion-item lines="none" class="font-size-12" (click)="showothersinfosbloc=!showothersinfosbloc">
+          <ion-text color="primary" slot="start">Autres informations</ion-text> &nbsp;
+          <ion-icon name="chevron-down-outline" slot="end" size="small" *ngIf="!showothersinfosbloc" color="primary"></ion-icon>
+          <ion-icon name="chevron-up-outline" slot="end" size="small" *ngIf="showothersinfosbloc"  color="primary"></ion-icon>
+        </ion-item>
+        <div class="block" *ngIf="showothersinfosbloc">
+          <ion-item lines="full" class="font-size-12">
+            <ion-input formControlName="user_mail" placeholder="Adresse mail"></ion-input>
+          </ion-item>
+          <ion-item lines="full" class="font-size-12">
+            <ion-input formControlName="user_phone" placeholder="Téléphone"></ion-input>
+          </ion-item>
+          <ion-item lines="none" class="font-size-12">
+            <ion-input formControlName="address" placeholder="Adresse"></ion-input>
+          </ion-item>
+        </div>
+      </ion-card>
+    </form>
+  </div>
+</ion-content>

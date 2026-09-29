@@ -1,0 +1,304 @@
+<ion-content class="profit-page expenses-scroll">
+  <div class="header">
+    <div>
+      <p class="eyebrow">CERO UZISHA</p>
+      <h1>Bénéfices / intérêts</h1>
+      <p class="subtitle">
+        Analyse FIFO/LIFO par article, dépôt, agent, client, paiement et lot.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <ion-button mode="ios" fill="outline" (click)="toggleFilters()">
+        <ion-icon name="options-outline" slot="start"></ion-icon>
+        {{ showFilters ? 'Masquer filtres' : 'Filtres' }}
+        <ion-badge color="primary" *ngIf="hasActiveFilters()">●</ion-badge>
+      </ion-button>
+
+      <ion-button mode="ios" (click)="loadDashboard()" [disabled]="loading">
+        Actualiser
+      </ion-button>
+
+      <ion-button
+        mode="ios"
+        color="warning"
+        (click)="exportPdf()"
+        [disabled]="exporting"
+      >
+        PDF
+      </ion-button>
+
+      <ion-button
+        mode="ios"
+        color="success"
+        (click)="exportExcel()"
+        [disabled]="exporting"
+      >
+        Excel
+      </ion-button>
+    </div>
+  </div>
+
+  <ion-card class="filters-card" [class.open]="showFilters">
+    <ion-card-content>
+      <div class="filters-top">
+        <div>
+          <h3>Filtres avancés</h3>
+          <p>
+            Affinez l’analyse par période, article, dépôt, agent, client ou lot.
+          </p>
+        </div>
+
+        <ion-button
+          mode="ios"
+          fill="clear"
+          color="medium"
+          (click)="toggleFilters()"
+        >
+          <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="filters-grid">
+        <ion-item lines="none">
+          <ion-label position="stacked">Période</ion-label>
+          <ion-select
+            interface="popover"
+            [(ngModel)]="filters.period"
+            (ionChange)="loadDashboard()"
+          >
+            <ion-select-option *ngFor="let p of periods" [value]="p.value">
+              {{ p.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none" *ngIf="filters.period === 'custom'">
+          <ion-label position="stacked">Du</ion-label>
+          <ion-input type="date" [(ngModel)]="filters.from"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" *ngIf="filters.period === 'custom'">
+          <ion-label position="stacked">Au</ion-label>
+          <ion-input type="date" [(ngModel)]="filters.to"></ion-input>
+        </ion-item>
+
+        <ion-item lines="none" button detail="true" (click)="servicePicker()">
+          <ion-label>
+            <p>Article</p>
+            <h3>
+              {{ selectedServices.length > 0 ? selectedServices.length + '
+              article(s) sélectionné(s)' : 'Tous' }}
+            </h3>
+          </ion-label>
+
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            *ngIf="selectedServices.length > 0"
+            (click)="clearServiceFilter($event)"
+          >
+            <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Dépôt</ion-label>
+          <ion-select
+            interface="popover"
+            [(ngModel)]="filters.deposit_id"
+            (ionChange)="loadDashboard()"
+          >
+            <ion-select-option [value]="null">Tous</ion-select-option>
+            <ion-select-option
+              *ngFor="let d of filterData.deposits"
+              [value]="d.id"
+            >
+              {{ d.name }} - {{ d.withdrawing_method || 'FIFO' }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none" button detail="true" (click)="agentPicker()">
+          <ion-label>
+            <p>Agent</p>
+            <h3>
+              {{ selectedAgents.length > 0 ? selectedAgents.length + ' agent(s)
+              sélectionné(s)' : 'Tous' }}
+            </h3>
+          </ion-label>
+
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            *ngIf="selectedAgents.length > 0"
+            (click)="clearAgentFilter($event)"
+          >
+            <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <ion-item lines="none" button detail="true" (click)="customerPicker()">
+          <ion-label>
+            <p>Client</p>
+            <h3>
+              {{ selectedCustomers.length > 0 ? selectedCustomers.length + '
+              client(s) sélectionné(s)' : 'Tous' }}
+            </h3>
+          </ion-label>
+
+          <ion-button
+            slot="end"
+            fill="clear"
+            color="medium"
+            *ngIf="selectedCustomers.length > 0"
+            (click)="clearCustomerFilter($event)"
+          >
+            <ion-icon name="close-circle-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Type facture</ion-label>
+          <ion-select
+            interface="popover"
+            [(ngModel)]="filters.type_facture"
+            (ionChange)="loadDashboard()"
+          >
+            <ion-select-option *ngFor="let t of invoiceTypes" [value]="t.value">
+              {{ t.label }}
+            </ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Méthode</ion-label>
+          <ion-select
+            interface="popover"
+            [(ngModel)]="filters.method_used"
+            (ionChange)="loadDashboard()"
+          >
+            <ion-select-option [value]="null">Toutes</ion-select-option>
+            <ion-select-option value="FIFO">FIFO</ion-select-option>
+            <ion-select-option value="LIFO">LIFO</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-label position="stacked">Lot ID</ion-label>
+          <ion-input
+            type="number"
+            [(ngModel)]="filters.lot_id"
+            placeholder="Ex: 16973"
+          ></ion-input>
+        </ion-item>
+      </div>
+
+      <div class="actions">
+        <ion-button mode="ios" (click)="applyFilters()">Appliquer</ion-button>
+
+        <ion-button
+          mode="ios"
+          fill="clear"
+          color="medium"
+          (click)="resetFilters()"
+        >
+          Réinitialiser
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-progress-bar *ngIf="loading" type="indeterminate"></ion-progress-bar>
+
+  <ng-container *ngIf="data">
+    <div class="kpi-grid">
+      <ion-card class="kpi-card">
+        <p>Ventes</p>
+        <h2>{{ money(data.summary.total_sales) }}</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card success">
+        <p>Bénéfice brut</p>
+        <h2>{{ money(data.summary.total_gross_benefit) }}</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card warning">
+        <p>Dépenses</p>
+        <h2>{{ money(data.summary.total_expenses) }}</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card primary">
+        <p>Bénéfice net</p>
+        <h2>{{ money(data.summary.total_net_benefit) }}</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card">
+        <p>Marge brute</p>
+        <h2>{{ data.summary.benefit_rate }}%</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card">
+        <p>Marge nette</p>
+        <h2>{{ data.summary.net_benefit_rate }}%</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card danger">
+        <p>Marge négative</p>
+        <h2>{{ money(data.summary.negative_margin_total) }}</h2>
+      </ion-card>
+
+      <ion-card class="kpi-card">
+        <p>Factures</p>
+        <h2>{{ data.summary.invoices_count }}</h2>
+      </ion-card>
+    </div>
+
+    <app-profit-table
+      title="Bénéfice par agent"
+      [rows]="data.charts.by_agent"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Bénéfice par client"
+      [rows]="data.charts.by_customer"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Bénéfice par type de facture"
+      [rows]="data.charts.by_invoice_type"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Top articles rentables"
+      [rows]="data.top_profitable_articles"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Marges négatives détectées"
+      [rows]="data.negative_margins"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Lots à faible marge"
+      [rows]="data.low_margin_lots"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Tous les lots consommés"
+      [rows]="data.lots"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Dépenses par compte"
+      [rows]="data.expenses.by_account"
+    ></app-profit-table>
+
+    <app-profit-table
+      title="Dépenses par agent"
+      [rows]="data.expenses.by_agent"
+    ></app-profit-table>
+  </ng-container>
+</ion-content>

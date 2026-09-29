@@ -1,0 +1,72 @@
+body{
+    background-color: aqua;
+    font-size: x-small;
+}
+.completbutton{
+    height: 60%;
+}
+
+.full-width{
+    width: 100%;
+}
+
+.cartpreview{
+    height: 70vh;
+    overflow-x: auto;
+}
+
+tr.border-bottom-dashed{
+    border-style:none none dashed none ;
+    border-width: 1px;
+    font-weight: 600;
+}
+
+.border-bottom-dashed{
+    border-style:none none dashed none ;
+    border-width: 1px;
+    font-weight: 600;
+}
+
+
+.invoice{
+    font-size: small;
+    table{
+        table-layout: fixed;
+        width: 100%;
+        border-collapse: collapse;
+        thead th:nth-child(1){
+                width: 50%;
+                text-align: left;
+        } 
+        thead th:nth-child(2){
+                width: 15%;
+                text-align: right;
+        } 
+        thead th:nth-child(3){
+                width: 15%;
+                text-align: right;
+        } 
+        thead th:nth-child(4){
+                width: 20%;
+                text-align: right;
+        }
+    }
+    .header{
+        border-style: none none dashed none;
+        border-width: 1px;
+    } 
+    
+    .suheader{
+        border-style: none none dashed none;
+        border-width: 1px;
+    }
+
+    table tbody{
+        border-style: none none dashed none;  
+        border-width: 1px;
+    }
+
+    tfoot{
+        
+    }
+}

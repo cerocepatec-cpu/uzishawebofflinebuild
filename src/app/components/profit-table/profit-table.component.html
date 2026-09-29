@@ -1,0 +1,37 @@
+<ion-card>
+  <ion-card-header>
+    <ion-card-title>{{ title }}</ion-card-title>
+  </ion-card-header>
+
+  <ion-card-content>
+    <p *ngIf="!rows || rows.length === 0" class="empty">Aucune donnée.</p>
+
+    <div class="table-wrap" *ngIf="rows && rows.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th *ngFor="let key of keys(rows[0])">{{ key }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td
+              *ngFor="let key of keys(row)"
+              [class.negative]="key.includes('benefit') && row[key] < 0"
+            >
+              <ng-container *ngIf="key !== 'margin_rate'; else marginTpl">
+  {{ value(row[key], key) }}
+</ng-container>
+
+<ng-template #marginTpl>
+  <span class="margin-badge" [ngClass]="getMarginClass(row[key])">
+    {{ value(row[key], key) | number:'1.0-2' }} %
+  </span>
+</ng-template>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ion-card-content>
+</ion-card>

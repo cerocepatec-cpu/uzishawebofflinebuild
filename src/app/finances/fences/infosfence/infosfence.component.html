@@ -1,0 +1,72 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-item lines="none">
+     <ion-icon name="chevron-back-outline" color="primary" slot="start" (click)="appserv.closemodal()"></ion-icon>
+     <ion-text color="dark" slot="start">Infos sur clôture </ion-text>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" mode="ios" *ngIf="showprogress"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody ion-padding" [fullscreen]="true">
+  <br>
+  <div class="userprofiltoedit ion-text-center">
+    <ion-note class="font-size-20 font-bold-600" color="dark">{{fencesent.fence.user_name | titlecase}}</ion-note>
+    <br>
+    <ion-note class="font-size-12">Date: {{fencesent.fence.date_concerned | date}}</ion-note>
+    <br>
+    <ion-note class="font-size-12">Montant: {{fencesent.fence.amount_due | number}} {{fencesent.fence.abreviation}}</ion-note>
+    <br>
+    <ion-note class="font-size-12">Déjà déposés: {{fencesent.fence.amount_paid}} {{fencesent.fence.abreviation}}</ion-note>
+    <br>
+    <ion-note class="font-size-12">Solde: {{(fencesent.fence.amount_due-fencesent.fence.amount_paid) | number}} {{fencesent.fence.abreviation}}</ion-note>
+    <br>
+    <ion-buttons class="ion-text-center ion-padding-start  display-flex-center">
+     
+      <ion-tab-button class="bd-rounded box-big" hidden>
+        <ion-icon name="trash-outline" size="small" color="primary"></ion-icon>
+        <ion-text class="font-size-12" color="primary">Annuler</ion-text>
+      </ion-tab-button> 
+      <ion-tab-button class="bd-rounded box-big" [disabled]="(fencesent.fence.amount_due-fencesent.fence.amount_paid)<fencesent.fence.amount_due" (click)="vertsement()">
+        <ion-icon name="arrow-down-outline" size="small" color="primary"></ion-icon>
+        <ion-text class="font-size-12" color="primary">Versement</ion-text>
+      </ion-tab-button> 
+      <ion-tab-button class="bd-rounded box-big" hidden>
+        <ion-icon name="print-outline" size="small" color="primary"></ion-icon>
+        <ion-text class="font-size-12" color="primary">Imprimer</ion-text>
+      </ion-tab-button>
+    </ion-buttons>
+  </div>
+<br>
+  
+  
+      <ion-item lines="none" class="contentbody margin-btm-25 font-bold-500 smallavatar">
+        <ion-text slot="start" class="font-size-15">Factures ({{invoices.length}})</ion-text>
+      </ion-item>
+      <br>
+      <hr class="hr">
+      <br>
+      <ion-item class="bd-radius-10 contentbody" color="warning" *ngIf="invoices.length<=0" >
+        <ion-text class="font-size-13">Aucune vente effectuée</ion-text>
+      </ion-item>
+      <ion-item mode="ios" class="default-list-item3 contentbody"  lines="inset" *ngFor="let invoice of invoices | slice:0:10" >
+        <ion-label>
+          <p class="item-label-title"><ion-text class="font-size-13">{{invoice.invoice.customer_name?invoice.invoice.customer_name:invoice.invoice.id+invoice.invoice.created_at | titlecase}}</ion-text></p>
+          <p class="secondpara"><ion-text>{{invoice.invoice.type_facture | titlecase}}</ion-text></p>
+        </ion-label>
+        <ion-text slot="end" class="font-size-13">{{invoice.invoice.total | number}}$</ion-text>
+      </ion-item>
+      <ion-item mode="ios" lines="none" *ngIf="invoices.length>10">
+        <ion-note slot="start" class="font-size-12">
+          Tout voir
+        </ion-note>
+        <ion-icon class="mediumcolor" name="chevron-forward-outline" slot="end"  size="small"></ion-icon>
+      </ion-item>
+
+  <ion-item mode="ios" class="contentbody footeritem" lines="none">
+    <ion-label>
+      <h4 class="font-size-11"><ion-note>Clôturée le {{fencesent.fence.created_at | date}} par {{fencesent.fence.user_name}}</ion-note></h4>
+      <h4 class="font-size-11"><ion-note>Dernière modification {{fencesent.fence.updated_at | date}} </ion-note></h4>
+    </ion-label>
+</ion-item>
+</ion-content>
+

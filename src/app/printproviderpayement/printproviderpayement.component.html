@@ -1,0 +1,68 @@
+<ion-header class="ion-no-border ion-no-padding">
+  <ion-toolbar class="ion-no-border ion-no-padding">
+    <ion-item lines="none" class="contentbody">
+      <ion-icon name="chevron-back-outline" color="warning" slot="start" (click)="appserv.closemodal()"></ion-icon>
+        <ion-label>
+          <p class="item-label-title font-size-16 font-bold-600">Aperçu avant impréssion</p>
+        </ion-label>
+        <ion-icon name="print-outline" size="small" color="warning" slot="end" (click)="printPaymentContent()"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding">
+  <div class="invoice ion-padding" #payment_content>
+    <div class="header">
+      <ion-text *ngIf="posprintoptions.name">{{appserv.getactualEse().name | uppercase}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.adresse">{{appserv.getactualEse().adresse}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.description">{{appserv.getactualEse().description}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.num_impot">NUMERO IMPOT: {{appserv.getactualEse().num_impot}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.national_identification">ID. NAT.: {{appserv.getactualEse().national_identification}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.rccm">RCCM: {{appserv.getactualEse().rccm}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.phone">CONTACT: {{appserv.getactualEse().phone}}</ion-text> <br>
+    </div>
+    <div class="suheader ion-no-padding">
+      <br>
+      <ion-text class="font-bold-600 font-size-20">Réçu: {{actualPayment.uuid}}</ion-text> <br>
+      <ion-text class="font-bold-600 font-size-10">Réf. Achat: {{actualPayment.ref_buy}}</ion-text> <br>
+      <ion-text class="font-bold-600 font-size-10" *ngIf="duplicata">Duplicata</ion-text> <br>
+      <ion-text>Imprimée le {{appserv.today.toLocaleDateString('fr')}} à {{appserv.today.getHours()}}h {{appserv.today.getMinutes()}}min {{appserv.today.getSeconds()}}s</ion-text> <br>
+      <ion-text>Par :{{appserv.getactualuser().user_name | titlecase}}</ion-text>
+    </div>
+    <div class="body">
+      <ion-text class="font-bold-600 font-size-16 border-bottom-dashed">Dette : {{actualPayment.total | number}} {{appserv.getDefaultmoney().abreviation}}</ion-text>
+      <br>
+      <table>
+        <thead>
+          <tr class="border-bottom-dashed">
+            <th class="text-left">Montant payé</th>
+            <th class="text-right">Solde</th>
+          </tr>
+        </thead>
+        <tbody class="body">
+          <tr>
+            <td class="text-wrapped">{{actualPayment.amount | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+            <td class="text-right">{{(actualPayment.sold) |number}} {{appserv.getDefaultmoney().abreviation}}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="2"></td>
+          </tr>
+          <tr>
+            <td colspan="2">Statut: {{actualPayment.sold===0?'Dette soldée':'En cours'}}</td>
+          </tr>
+        
+          <tr>
+            <td colspan="2">Fournisseur: {{actualPayment.providerName| uppercase}}</td>
+          </tr>  
+          <tr>
+            <td colspan="2" class="text-right font-size-10 font-bold-600 text-italic">{{appserv.version}}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+  <ng-template >
+     
+  </ng-template>
+</ion-content>

@@ -1,0 +1,938 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+
+    <ion-item lines="none">
+
+      <ion-icon
+        name="chevron-back-outline"
+        color="primary"
+        slot="start"
+        (click)="appserv.closemodal()">
+      </ion-icon>
+
+      <ion-text color="dark" slot="start">
+        Infos sur Facture
+      </ion-text>
+
+    </ion-item>
+
+  </ion-toolbar>
+
+  <ion-progress-bar
+    type="indeterminate"
+    mode="ios"
+    *ngIf="showprogress">
+  </ion-progress-bar>
+
+</ion-header>
+
+
+<ion-content class="contentbody" [fullscreen]="true">
+
+  <br>
+
+
+  <!-- ========================================================= -->
+  <!-- CLIENT / ENTÊTE FACTURE -->
+  <!-- ========================================================= -->
+
+  <div class="userprofiltoedit ion-text-center">
+
+    <ion-avatar style="margin:auto;">
+
+      <ion-icon
+        [name]="invoicesent.invoice.customer_name ? 'person' : 'grid-outline'"
+        size="large">
+      </ion-icon>
+
+    </ion-avatar>
+
+
+    <ion-note
+      class="font-size-20 font-bold-600"
+      color="dark">
+
+      {{
+        invoicesent.invoice.customer_name
+          ? invoicesent.invoice.customer_name
+          : invoicesent.invoice.uuid | uppercase
+      }}
+
+    </ion-note>
+
+
+    <ion-note
+      class="font-size-16"
+      *ngIf="invoicesent.invoice.customer_name">
+
+      OP.ID: {{ invoicesent.invoice.uuid }}
+
+    </ion-note>
+
+
+    <br>
+
+
+    <!-- TYPE FACTURE -->
+
+    <ion-note class="font-size-16">
+
+      Type.
+
+      {{
+        invoicesent.invoice.type_facture === 'credit'
+          ? 'crédit'
+          : invoicesent.invoice.type_facture | titlecase
+      }}
+
+    </ion-note>
+
+
+    <br>
+
+
+    <!-- DATE -->
+
+    <ion-note class="font-size-16">
+
+      Date Op:
+      {{ invoicesent.invoice.date_operation | date }}
+
+    </ion-note>
+
+
+    <br>
+
+
+    <!-- TOTAL FACTURE -->
+
+    <ion-note class="font-size-16 font-bold-600">
+
+      Total facture.
+
+      {{ invoicesent.invoice.total | number }}
+
+      {{ invoicesent.invoice.abreviation }}
+
+    </ion-note>
+
+  </div>
+
+
+
+  <!-- ========================================================= -->
+  <!-- FACTURE -->
+  <!-- ========================================================= -->
+
+  <ion-card
+    class="bd-radius-10 margin-btm-15"
+    mode="ios">
+
+
+    <!-- TVA -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        TVA({{ invoicesent.invoice.vat_percent }}%)
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.vat_amount | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- REDUCTION -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Réduction
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.discount | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- TOTAL HT -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Total HT
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.total_ht | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- ===================================================== -->
+    <!-- TOTAL FACTURE -->
+    <!-- ===================================================== -->
+
+    <ion-item
+      class="font-size-13"
+      mode="ios"
+      lines="full">
+
+      <ion-text
+        slot="start"
+        class="font-bold-600">
+
+        Total facture
+
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.total | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- ===================================================== -->
+    <!-- AVANCE ENCAISSÉE -->
+    <!-- Seulement pour les factures à crédit -->
+    <!-- ===================================================== -->
+
+    <ion-item
+      class="font-size-13"
+      mode="ios"
+      lines="full"
+      *ngIf="invoicesent.invoice.type_facture === 'credit'">
+
+      <ion-text
+        slot="start"
+        class="font-bold-600">
+
+        Avance encaissée
+
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{
+          invoicesent.invoice.amount_paid || 0
+            | number
+        }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- ===================================================== -->
+    <!-- SOLDE RESTANT -->
+    <!-- Seulement pour les factures à crédit -->
+    <!-- ===================================================== -->
+
+    <ion-item
+      class="font-size-13"
+      mode="ios"
+      lines="full"
+      *ngIf="invoicesent.invoice.type_facture === 'credit'">
+
+      <ion-text
+        slot="start"
+        class="font-bold-600">
+
+        Solde restant
+
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{
+          (
+            invoicesent.invoice.total
+            - (invoicesent.invoice.amount_paid || 0)
+          )
+          | number
+        }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- ===================================================== -->
+    <!-- NET À PAYER -->
+    <!-- ===================================================== -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Net à payer
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.netToPay | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- RETOUR -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Retour
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.back | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- NOTE -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Note
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.note }}
+
+      </ion-note>
+
+    </ion-item>
+
+  </ion-card>
+
+
+
+  <!-- ========================================================= -->
+  <!-- CLIENT -->
+  <!-- ========================================================= -->
+
+  <ion-card
+    class="bd-radius-10 margin-btm-15"
+    mode="ios">
+
+
+    <!-- CLIENT -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Client
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.customer_name }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- TABLE -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Table
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.table_name }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- SERVEUR -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Serveur(se)
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.servant_name }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- ESPÈCES -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Montant en Espèces
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.totalespeces | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- BANQUE -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Banque
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.totalcreditcard | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+
+
+    <!-- MOBILE MONEY -->
+
+    <ion-item
+      class="font-size-12"
+      mode="ios"
+      lines="full">
+
+      <ion-text slot="start">
+        Mobile money
+      </ion-text>
+
+      <ion-note
+        slot="end"
+        class="font-bold-600">
+
+        {{ invoicesent.invoice.totalmobilemoney | number }}
+
+        {{ invoicesent.invoice.abreviation }}
+
+      </ion-note>
+
+    </ion-item>
+
+  </ion-card>
+
+
+
+  <!-- ========================================================= -->
+  <!-- PAIEMENTS -->
+  <!-- ========================================================= -->
+
+  <ion-card
+    class="bd-radius-10 margin-btm-15"
+    mode="ios">
+
+    <ion-item
+      class="font-size-12 default-list-item2"
+      mode="ios"
+      lines="none"
+      detail="true"
+      *ngIf="invoicesent.invoice.type_facture === 'credit'"
+      (click)="gotopaymentsviewer()">
+
+      <ion-avatar
+        slot="start"
+        class="square-avatar-primary">
+
+        <ion-icon name="cart"></ion-icon>
+
+      </ion-avatar>
+
+      <ion-label>
+
+        <h2 class="font-size-12 item-label-title">
+
+          <ion-text>
+            Paiements
+          </ion-text>
+
+        </h2>
+
+      </ion-label>
+
+    </ion-item>
+
+  </ion-card>
+
+
+
+  <!-- ========================================================= -->
+  <!-- RETRAIT -->
+  <!-- ========================================================= -->
+
+  <ion-card
+    class="bd-radius-10 margin-btm-15 withdraw-card"
+    mode="ios"
+    *ngIf="hasWithdrawDetails()">
+
+
+    <!-- HEADER RETRAIT -->
+
+    <ion-item
+      lines="none"
+      class="withdraw-card-header">
+
+      <ion-avatar
+        slot="start"
+        class="square-avatar-warning">
+
+        <ion-icon name="cube-outline"></ion-icon>
+
+      </ion-avatar>
+
+      <ion-label>
+
+        <h2 class="font-size-14 item-label-title">
+          Articles à retirer
+        </h2>
+
+        <p class="secondpara">
+
+          {{ getWithdrawTotal() }}
+
+          unité(s) restante(s) à remettre au client
+
+        </p>
+
+      </ion-label>
+
+
+      <ion-chip
+        slot="end"
+        color="warning"
+        class="font-size-11 font-bold-600">
+
+        {{ getWithdrawDetails().length }} ligne(s)
+
+      </ion-chip>
+
+    </ion-item>
+
+
+
+    <!-- ACTIONS RETRAIT -->
+
+    <ion-item
+      lines="none"
+      class="withdraw-actions"
+      *ngIf="invoicesent.invoice.type_facture !== 'cancelled'">
+
+      <ion-button
+        size="small"
+        mode="ios"
+        fill="outline"
+        color="warning"
+        (click)="selectAllWithdrawDetails()">
+
+        Tout sélectionner
+
+      </ion-button>
+
+
+      <ion-button
+        size="small"
+        mode="ios"
+        fill="outline"
+        color="medium"
+        (click)="clearWithdrawSelection()">
+
+        Annuler sélection
+
+      </ion-button>
+
+
+      <ion-button
+        size="small"
+        mode="ios"
+        color="success"
+        [disabled]="getSelectedWithdrawTotal() <= 0"
+        (click)="confirmSelectedWithdraw()">
+
+        Confirmer retrait
+
+      </ion-button>
+
+    </ion-item>
+
+  </ion-card>
+
+
+
+  <!-- ========================================================= -->
+  <!-- DÉTAILS FACTURE -->
+  <!-- ========================================================= -->
+
+  <ion-item
+    lines="none"
+    class="contentbody margin-btm-25 font-bold-500 smallavatar">
+
+    <ion-text
+      slot="start"
+      class="font-size-20">
+
+      Détails facture ({{ invoicesent.details.length }})
+
+    </ion-text>
+
+  </ion-item>
+
+
+
+  <ion-card
+    class="bd-radius-10"
+    mode="ios">
+
+
+    <!-- AUCUN DÉTAIL -->
+
+    <ion-item
+      class="bd-radius-10"
+      color="warning"
+      *ngIf="invoicesent.details.length <= 0">
+
+      <ion-text class="font-size-13">
+
+        Aucun détail disponible
+
+      </ion-text>
+
+    </ion-item>
+
+
+
+    <!-- RECHERCHE -->
+
+    <ion-searchbar
+      mode="ios"
+      placeholder="Recherche"
+      [(ngModel)]="search"
+      *ngIf="invoicesent.details.length > 0">
+
+    </ion-searchbar>
+
+
+
+    <!-- LISTE DES DÉTAILS -->
+
+    <ion-item
+      mode="ios"
+      class="default-list-item3 detail-withdraw-item"
+      [class.has-withdraw]="detail.quantity_to_withdraw > 0"
+      lines="full"
+      *ngFor="let detail of details | filter:search">
+
+
+      <!-- CHECKBOX RETRAIT -->
+
+      <ion-checkbox
+        slot="start"
+        mode="ios"
+        *ngIf="detail.quantity_to_withdraw > 0"
+        [checked]="detail.withdraw_selected"
+        (ionChange)="toggleWithdrawDetail(detail, $event)">
+      </ion-checkbox>
+
+
+
+      <!-- ICON -->
+
+      <ion-icon
+        *ngIf="detail.quantity_to_withdraw <= 0"
+        name="checkbox-outline"
+        slot="start"
+        color="secondary"
+        size="small">
+      </ion-icon>
+
+
+
+      <!-- CONTENU -->
+
+      <ion-label>
+
+        <p class="item-label-title">
+
+          {{ detail.service_name | titlecase }}
+
+          <span *ngIf="detail.subservices.length > 0">
+            ,
+          </span>
+
+          <span *ngFor="let accomp of detail.subservices">
+
+            {{ accomp.service_name | titlecase }}
+
+            <span *ngIf="detail.subservices.length > 1">
+              ,
+            </span>
+
+          </span>
+
+          <br *ngIf="detail.subservices.length > 0">
+
+        </p>
+
+
+
+        <!-- QUANTITÉ / PRIX -->
+
+        <p class="secondpara">
+
+          Qté.
+
+          {{ detail.quantity }}
+
+          {{ detail.uom_symbol }}
+
+          *
+
+          {{ detail.price }}
+
+          {{ invoicesent.invoice.abreviation }}
+
+        </p>
+
+
+
+        <!-- RETRAIT -->
+
+        <p
+          class="withdraw-line"
+          *ngIf="detail.quantity_to_withdraw > 0">
+
+          <ion-icon name="cube-outline"></ion-icon>
+
+          À retirer :
+
+          <strong>
+            {{ detail.quantity_to_withdraw }}
+          </strong>
+
+          {{ detail.uom_symbol }}
+
+        </p>
+
+      </ion-label>
+
+
+
+      <!-- ===================================================== -->
+      <!-- TOTAL LIGNE -->
+      <!-- ===================================================== -->
+
+      <div
+        slot="end"
+        class="detail-end">
+
+
+        <!-- QUANTITÉ À RETIRER -->
+
+        <ion-input
+          *ngIf="detail.quantity_to_withdraw > 0"
+          type="number"
+          min="0"
+          [max]="detail.quantity_to_withdraw"
+          class="withdraw-detail-input"
+          [disabled]="!detail.withdraw_selected"
+          [(ngModel)]="detail.withdraw_qty_input"
+          (ionInput)="changeWithdrawDetailQty(detail, $event)">
+        </ion-input>
+
+
+        <!-- TOTAL -->
+
+        <ion-text class="font-size-12">
+
+          Tot.
+
+          {{ detail.total | number }}
+
+          {{ invoicesent.invoice.abreviation }}
+
+        </ion-text>
+
+      </div>
+
+    </ion-item>
+
+  </ion-card>
+
+
+
+  <!-- ========================================================= -->
+  <!-- FOOTER -->
+  <!-- ========================================================= -->
+
+  <ion-item
+    mode="ios"
+    class="contentbody footeritem"
+    lines="none">
+
+    <ion-label>
+
+      <h4 class="font-size-11">
+
+        <ion-note>
+
+          Créée le
+          {{ invoicesent.invoice.created_at | date }}
+
+          par
+
+          {{
+            invoicesent.invoice.full_name
+              ? invoicesent.invoice.full_name
+              : invoicesent.invoice.user_name | titlecase
+          }}
+
+        </ion-note>
+
+      </h4>
+
+
+      <h4 class="font-size-11">
+
+        <ion-note>
+
+          Dernière modification
+
+          {{ invoicesent.invoice.updated_at | date }}
+
+        </ion-note>
+
+      </h4>
+
+    </ion-label>
+
+  </ion-item>
+
+
+</ion-content>

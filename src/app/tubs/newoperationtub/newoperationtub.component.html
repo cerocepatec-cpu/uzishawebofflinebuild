@@ -1,0 +1,62 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-item lines="none">
+      <ion-icon name="chevron-back-outline" (click)="closemodal()" slot="start"></ion-icon>
+      <ion-chip slot="end" color="secondary" (click)="addnewoperation()">
+        <ion-icon name="checkmark" size="large"></ion-icon>
+      </ion-chip>
+      
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="contentbody ion-padding">
+  <ion-card mode="ios">
+    <ion-card-content>
+      <form [formGroup]="newoperation" class="form">
+        <ion-segment formControlName="type" mode="ios">
+          <ion-segment-button value="entry">Entrée</ion-segment-button>
+          <ion-segment-button value="wayout">Sortie</ion-segment-button>
+        </ion-segment>
+        <br>
+        <ion-item class="font-size-11 bd-rounded ion-margin-bottom" lines="none">
+          <ion-label>{{'date operation'| titlecase}}</ion-label>
+          <ion-input type="date" formControlName="date_operation"></ion-input>
+        </ion-item> 
+        <ion-item class="font-size-11 bd-rounded ion-margin-bottom" lines="none">
+          <ion-label>Montant</ion-label>
+          <ion-input formControlName="amount" type="number"></ion-input>
+        </ion-item>
+        <ion-item class="font-size-11 bd-rounded ion-margin-bottom" lines="none">
+          <ion-label>Libellé</ion-label>
+          <ion-input formControlName="motif"></ion-input>
+        </ion-item>
+      </form>
+    </ion-card-content>
+  </ion-card>
+  
+<ion-card mode="ios">
+    <ion-card-content>
+      <ion-list>
+        <ion-list-header>
+          <ion-item lines="none">
+            <ion-icon name="list" slot="start"></ion-icon>
+            <ion-text slot="end" class="font-size-11">Récentes opérations</ion-text> 
+          </ion-item>
+        </ion-list-header>
+        <ion-item mode="ios" class="list-item" *ngFor="let mouvement of recents" lines="inset">
+          <ion-avatar slot="start"><mat-icon [class]="mouvement.type==='entry'?'':'color-customer-warn'">{{mouvement.type==='entry'?'arrow_downward':'arrow_upward'}}</mat-icon></ion-avatar>
+          <ion-label>
+            <h2 class="item-label-title" [class]="mouvement.type==='entry'?'':'color-customer-warn'">{{mouvement.uuid}}</h2>
+            <h4 class="secondpara font-size-11"><ion-note>{{mouvement.motif | titlecase}}</ion-note></h4>
+            <h4 class="secondpara font-size-11"><ion-note>{{mouvement.created_at | date}}</ion-note></h4>
+          </ion-label>
+          <ion-chip slot="end" class="font-size-11 chipset">{{mouvement.user_name | titlecase}}</ion-chip>
+          <ion-text slot="end" class="font-size-11">
+            {{mouvement.amount|number}} {{tubsent.money_abreviation}}
+          </ion-text>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+</ion-card>
+ 
+</ion-content>

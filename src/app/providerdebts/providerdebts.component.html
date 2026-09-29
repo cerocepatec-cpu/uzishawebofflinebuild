@@ -1,0 +1,51 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-item lines="none">
+     <ion-icon name="chevron-back-outline" color="warning" slot="start" (click)="closemodal()"></ion-icon>
+     <ion-text color="dark" slot="start" class="font-bold-600 font-size-16">{{providersent.providerName}}</ion-text>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" mode="ios" *ngIf="showprogress"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody" [fullscreen]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+  
+  <div class="ion-padding-start ion-padding-top">
+    <ion-note class="font-size-15 font-bold-600" color="dark">Vos dettes envers le fournisseur :</ion-note>
+  </div>
+
+  <ion-card class="bd-radius-10 ion-padding" mode="ios">
+    <ion-item class="default-item-list bd-radius-10" *ngIf="mouvements.length===0" color="warning">
+     <ion-text class="font-size-13">Aucune dette encours</ion-text>
+    </ion-item>
+    <ion-searchbar placeholder="Recherche" [(ngModel)]="search" mode="ios" #defaultinput></ion-searchbar>
+    <ion-item mode="ios" class="default-list-item3"  lines="inset" *ngFor="let mouv of mouvements | filter:search" >
+      <ion-label>
+        <p class="item-label-title font-bold-600">{{mouv.service_name |titlecase}}</p>
+        <p class="secondpara font-size-11">
+          <ion-note>Note: {{mouv.motif}}</ion-note> <br>
+          <ion-note>Date: {{ mouv.done_at| date}}</ion-note>
+        </p>
+        <p class="secondpara font-size-12">
+          <ion-note class="font-bold-600">{{mouv.quantity | number}} {{mouv.uom_symbol}} * {{mouv.price}} {{appserv.getDefaultmoney().abreviation}}</ion-note> <br>
+          <ion-note class="font-bold-600">Avances: {{mouv.totaladvances | number}} {{appserv.getDefaultmoney().abreviation}}</ion-note> <br>
+          <ion-note class="font-bold-600">Dette: {{mouv.total | number}} {{appserv.getDefaultmoney().abreviation}}</ion-note>
+        </p>
+      </ion-label>
+      <ion-text slot="end" class="font-size-13 font-bold-600" [color]="mouv.type==='withdraw'?'danger':''">
+        Net à payer: {{mouv.solddebts | number}} {{appserv.getDefaultmoney().abreviation}} <br>
+        <ion-button mode="ios" size="small" color="warning" class="font-size-12 ion-float-end" *ngIf="mouv.solddebts>mouv.totaladvances" (click)="paymentsdebt(mouv)">Payer</ion-button> <br>
+        <ion-button mode="ios" size="small" color="success" class="font-size-12 ion-float-end" *ngIf="mouv.solddebts===0">Soldée</ion-button> <br>
+        <ion-note class="font-size-12">Par: {{mouv.done_by_name | titlecase}}</ion-note>
+      </ion-text>
+    </ion-item>
+  </ion-card>
+</ion-content>
+<ion-footer class="ion-no-border ion-no-padding">
+  <ion-item mode="ios" class="contentbody footeritem" lines="none">
+    <ion-label>
+      <h4 class="font-size-11"><ion-note>Crée le {{providersent.created_at | date}} par {{providersent.user_name}}</ion-note></h4>
+      <h4 class="font-size-11"><ion-note>Dernière modification {{providersent.updated_at | date}} </ion-note></h4>
+    </ion-label>
+</ion-item>
+</ion-footer>
+

@@ -1,0 +1,258 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start" (click)="cancel()">
+      <ion-icon
+        color="primary"
+        name="chevron-back-outline"
+        size="large"
+      ></ion-icon>
+    </ion-buttons>
+    <ion-title style="text-align: center">Aperçu</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="printToCart()" [strong]="true"
+        ><ion-icon name="print-outline"></ion-icon
+      ></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="ion-padding" style="height: 100% !important">
+  <div class="invoice model3" id="invoiceOne">
+    <div class="header">
+      <ion-text *ngIf="posprintoptions.name" class="font-bold-600">{{
+        appserv.getactualEse().name | uppercase
+      }}</ion-text>
+      <br />
+      <ion-text *ngIf="posprintoptions.adresse">{{
+        appserv.getactualEse().adresse
+      }}</ion-text>
+      <br *ngIf="posprintoptions.adresse" />
+      <ion-text *ngIf="posprintoptions.description">{{
+        appserv.getactualEse().description
+      }}</ion-text>
+      <br *ngIf="posprintoptions.description" />
+      <ion-text *ngIf="posprintoptions.num_impot"
+        >NUMERO IMPOT: {{ appserv.getactualEse().num_impot }}</ion-text
+      >
+      <br *ngIf="posprintoptions.num_impot" />
+      <ion-text *ngIf="posprintoptions.national_identification"
+        >ID. NAT.:
+        {{ appserv.getactualEse().national_identification }}</ion-text
+      >
+      <br *ngIf="posprintoptions.national_identification" />
+      <ion-text *ngIf="posprintoptions.rccm"
+        >RCCM: {{ appserv.getactualEse().rccm }}</ion-text
+      >
+      <br *ngIf="posprintoptions.rccm" />
+      <ion-text *ngIf="posprintoptions.phone"
+        >CONTACT: {{ appserv.getactualEse().phone }}</ion-text
+      >
+    </div>
+    <div class="suheader ion-no-padding">
+      <ion-text class="font-bold-600 font-size-16"
+        >FACT.{{ invoice.invoice.id }}({{ invoice.invoice.type_facture }}) -
+        <span id="invoice_copy_mood"></span
+      ></ion-text>
+      <br />
+      <ion-text class="font-bold-600 font-size-13 text-right" *ngIf="mode">{{
+        mode | uppercase
+      }}</ion-text>
+      <br *ngIf="mode" />
+      <ion-text
+        >Le
+        {{
+          invoice.invoice.created_at | date : " dd MMM, yyyy 'à' hh:mm a"
+        }}</ion-text
+      >
+      <br />
+      <ion-text
+        >Par :{{ appserv.getactualuser().user_name | titlecase }}</ion-text
+      >
+      <br *ngIf="actualdeposit" />
+      <ion-text *ngIf="actualdeposit"
+        >Dépôt :{{ actualdeposit.name | titlecase }}</ion-text
+      >
+      <br />
+    </div>
+    <div class="body">
+      <table>
+        <thead>
+          <tr class="border-bottom-dashed">
+            <th class="text-left">Articles<br /></th>
+          </tr>
+        </thead>
+        <tbody class="body">
+          <tr *ngFor="let detail2 of invoice.details">
+            <td class="text-left border-bottom-dashed">
+              {{ detail2.service_name | titlecase }}
+
+              <span *ngIf="detail2.subservices.length > 0">,</span>
+
+              <span *ngFor="let accomp of detail2.subservices">
+                {{ accomp.service_name | titlecase }}
+                <span *ngIf="detail2.subservices.length > 1">, </span>
+              </span>
+
+              <br />
+
+              <span class="text-center">
+                {{ detail2.quantity | number }}
+                {{ detail2.uom_symbol }}
+                &nbsp;x&nbsp;
+                {{ detail2.price | number }}
+              </span>
+
+              &nbsp;
+
+              <span class="font-bold-600">
+                Tot.&nbsp;{{ detail2.total | number }}
+                {{ defaultmoney.abreviation }}
+              </span>
+
+          <span class="withdraw-inline" *ngIf="detail2.quantity_to_withdraw > 0">
+  <ng-container *ngIf="isFullWithdraw(detail2); else partialWithdraw">
+    | À rétirer
+  </ng-container>
+
+  <ng-template #partialWithdraw>
+    | à Ret: {{ detail2.quantity_to_withdraw | number:'1.0-3' }}
+  </ng-template>
+</span>
+            </td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr *ngIf="posprintoptions.totalht">
+            <td>
+              Total HT : {{ invoice.invoice.total_ht | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.tva">
+            <td>
+              TVA ({{ invoice.invoice.vat_percent }}%) :
+              {{ invoice.invoice.vat_amount | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.reduction">
+            <td>
+              Réduction : {{ invoice.invoice.discount | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.netToPay">
+            <td class="font-bold-600">
+              NET A PAYER : {{ invoice.invoice.netToPay | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.reduction">
+            <td>
+              Retour :{{ invoice.invoice.back | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.totalReceived">
+            <td>
+              Total Reçu : {{ invoice.invoice.total_received | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr class="border-bottom-dashed" *ngIf="hasWithdrawDetails()">
+            <td class="withdraw-print-summary">
+              ARTICLES À RETIRER :
+              {{ getWithdrawTotal() | number }}
+              unité(s)
+            </td>
+          </tr>
+          <tr
+            class="border-bottom-dashed"
+            *ngIf="invoice.invoice.type_facture === 'credit'"
+          >
+            <td>
+              Avance : {{ invoice.invoice.amount_paid | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr
+            class="border-bottom-dashed"
+            *ngIf="invoice.invoice.type_facture === 'credit'"
+          >
+            <td>
+              Solde :
+              {{
+                invoice.invoice.netToPay - invoice.invoice.total_received
+                  | number
+              }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.cashMode">
+            <td>
+              Cash: {{ invoice.invoice.totalespeces | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="posprintoptions.bankMode">
+            <td>
+              Banque: {{ invoice.invoice.totalcreditcard | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr class="border-bottom-dashed" *ngIf="posprintoptions.mobileMode">
+            <td>
+              Mobile money: {{ invoice.invoice.totalmobilemoney | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="invoice.invoice.customer_name">
+            <td>Client: {{ invoice.invoice.customer_name | titlecase }}</td>
+          </tr>
+          <tr *ngIf="posprintoptions.phoneNumber">
+            <td>
+              Téléphone:
+              {{ invoice.invoice.phone ? invoice.invoice.phone : "" }}
+            </td>
+          </tr>
+          <tr *ngIf="invoice.invoice.totalpoints > 0">
+            <td>Total Points: {{ invoice.invoice.totalpoints | number }}</td>
+          </tr>
+          <tr *ngIf="invoice.invoice.totalbonus > 0">
+            <td>
+              Total Bonus: {{ invoice.invoice.totalbonus | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr *ngIf="invoice.invoice.totalcautions > 0">
+            <td>
+              Total Cautions: {{ invoice.invoice.totalcautions | number }}
+              {{ defaultmoney.abreviation }}
+            </td>
+          </tr>
+          <tr>
+            <td class="border-bottom-dashed"></td>
+          </tr>
+          <tr *ngIf="invoice.invoice.note">
+            <td>Note: {{ invoice.invoice.note }}</td>
+          </tr>
+          <tr *ngIf="invoice.invoice.servant_name">
+            <td>Serveur :{{ invoice.invoice.servant_name }}</td>
+          </tr>
+          <tr *ngIf="invoice.invoice.table_name">
+            <td>Table :{{ invoice.invoice.table_name }}</td>
+          </tr>
+          <tr *ngIf="posprintoptions.invoicefooter">
+            <td class="font-bold-600 text-italic border-bottom-dashed">
+              {{ actualEse.invoicefooter }}
+            </td>
+          </tr>
+          <tr>
+            <td class="text-right font-size-10 font-bold-600 text-italic">
+              {{ appserv.version }}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</ion-content>

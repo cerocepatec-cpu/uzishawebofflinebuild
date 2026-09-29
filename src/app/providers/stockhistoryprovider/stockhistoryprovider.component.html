@@ -1,0 +1,33 @@
+<ion-header class="ion-no-border ion-no-padding">
+  <ion-toolbar class="contenbody">
+    <ion-item lines="none" class="contentbody font-bold-500 smallavatar">
+      <ion-icon name="chevron-back-outline" color="warning" size="large" slot="start" (click)="appserv.closemodal()"></ion-icon>
+      <ion-segment mode="ios" slot="end" [(ngModel)]="filtercriteria" (ionChange)="handlefilterchange($event)">
+        <ion-segment-button value="all">Tous</ion-segment-button>
+        <ion-segment-button value="cash">Cash</ion-segment-button>
+        <ion-segment-button value="debt">Dettes</ion-segment-button>
+      </ion-segment>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="contentbody ion-padding" [scrollY]="true" [scrollX]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+  <ion-searchbar placeholder="Recherche" mode="ios" [(ngModel)]="search" #defaultinput></ion-searchbar>
+  <ion-text class="font-size-14 ion-padding-start">Mouvements récents ({{mouvements.length | number}})</ion-text>
+  <ion-card class="bd-radius-10 ion-padding" mode="ios">
+    <ion-item class="bd-radius-10" *ngIf="mouvements.length===0" color="warning">
+     <ion-text class="font-size-13">Aucune opération déjà faite</ion-text>
+    </ion-item>
+    <ion-item mode="ios" class="default-list-item3"  lines="inset" *ngFor="let mouv of mouvements | filter:search" >
+      <ion-avatar slot="start"><ion-icon [name]="mouv.type==='withdraw'?'arrow-up':'arrow-down'"></ion-icon></ion-avatar>
+      <ion-label>
+        <p class="item-label-title">{{mouv.service_name |titlecase}}</p>
+        <p class="secondpara font-size-11"><ion-note>{{mouv.motif}}</ion-note></p>
+        <p class="secondpara font-size-11"><ion-note>{{ mouv.done_at | date}}</ion-note></p>
+      </ion-label>
+      <ion-chip slot="end" class="font-size-11 chipset" [color]="mouv.type==='withdraw'?'danger':''">{{mouv.type_approvement | titlecase}}</ion-chip>
+      <ion-text slot="end" class="font-size-11" [color]="mouv.type==='withdraw'?'danger':''">
+        {{mouv.quantity | number}} {{mouv.uom_symbol}}
+      </ion-text>
+    </ion-item>
+  </ion-card>
+</ion-content>

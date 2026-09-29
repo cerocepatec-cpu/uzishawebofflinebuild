@@ -1,0 +1,33 @@
+.leftside{
+    background: #e5f1f9;
+}
+
+.colorleftside{
+    --background: #e5f1f9;
+}
+
+.colorleftside{
+    --background: #e5f1f9;
+}
+
+.balancecanvas{
+    width: 750px!important;
+    height: 400px!important; 
+}
+.soldcanvas{
+    width: 205px!important;
+}
+
+ion-segment{
+    height: 32px;
+    width: 220px !important;
+    padding: 5px !important;
+    background-color: #cde8f1 !important;
+    border-radius: 20px !important;
+    ion-segment-button{
+      font-size: 11px;
+      top: 2.6px;
+      --border-radius: 40px !important;
+      color:rgb(73, 72, 72);
+    }
+  }

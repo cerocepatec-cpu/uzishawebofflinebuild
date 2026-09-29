@@ -1,0 +1,123 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="contentbody">
+    <ion-item lines="none" class="contentbody">
+        <ion-icon name="chevron-back-outline" color="warning" slot="start" (click)="closemodal()"></ion-icon>
+        <!-- <ion-icon name="share-outline" slot="end" size="small"></ion-icon> -->
+        <ion-icon name="print-outline" slot="end" size="small" color="warning" (click)="print('bloctoprint')"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="contentbody" [scrollY]="true" [scrollX]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+  <div id="header-bloc" hidden>
+    <div class="header">
+      <ion-text class="font-size-20 font-bold-600" *ngIf="posprintoptions.name && appserv.getactualEse().name">{{appserv.getactualEse().name | uppercase}}</ion-text> <br *ngIf="posprintoptions.name && appserv.getactualEse().name">
+      <ion-text *ngIf="posprintoptions.adresse && appserv.getactualEse().adresse ">{{appserv.getactualEse().adresse}}</ion-text> <br *ngIf="posprintoptions.adresse && appserv.getactualEse().adresse ">
+      <ion-text *ngIf="posprintoptions.description && appserv.getactualEse().description ">{{appserv.getactualEse().description}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.num_impot && appserv.getactualEse().num_impot ">NUMERO IMPOT: {{appserv.getactualEse().num_impot}}</ion-text> <br *ngIf="posprintoptions.description && appserv.getactualEse().description ">
+      <ion-text *ngIf="posprintoptions.national_identification && appserv.getactualEse().national_identification">ID. NAT.: {{appserv.getactualEse().national_identification}}</ion-text> <br *ngIf="posprintoptions.national_identification && appserv.getactualEse().national_identification">
+      <ion-text *ngIf="posprintoptions.rccm && appserv.getactualEse().rccm">RCCM: {{appserv.getactualEse().rccm}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.phone && appserv.getactualEse().phone ">CONTACT: {{appserv.getactualEse().phone}}</ion-text> <br *ngIf="posprintoptions.phone && appserv.getactualEse().phone ">
+    </div>
+    <div class="suheader ion-no-padding">
+      <ion-text>Imprimé le {{appserv.today.toLocaleDateString('fr')}} à {{appserv.today.getHours()}}h {{appserv.today.getMinutes()}}min {{appserv.today.getSeconds()}}s</ion-text> <br>
+      <ion-text>Par :{{appserv.getactualuser().user_name | titlecase}}</ion-text> <br>
+    </div>
+  </div>
+  <div id="bloctoprint" class="ion-padding">
+    <br>
+    <table border="1" class="content ion-padding font-size-13 bd-radius-10 bd-square full-width">
+      <tr>
+        <td class="bd-square bd-radius-10">
+          <div class="ion-padding">
+            <ion-note class="font-size-12">Type:  {{article.service.type==="1"?'Article':article.service.type==="2"?'Service':'Accompagnement'}}</ion-note> <br>
+            <ion-note class="font-size-12">Catégorie: {{article.service.category_name | titlecase}}</ion-note> <br>
+            <ion-note class="font-size-12">Unité de mesure: {{article.service.uom_symbol | titlecase}}</ion-note>
+          </div>
+        </td>
+        <td class="bd-square bd-radius-10 ion-padding">
+          <h2 class="ion-text-center font-size-20">
+            {{article.service.name | titlecase}}  <br>
+            <ion-note class="font-size-16 font-bold-500">{{article.service.description | titlecase}}</ion-note></h2>
+        </td>
+      </tr>
+    </table>
+    <div>
+          <h4 class="font-size-15 font-bold-500 bd-square bg-medium-clean ion-padding-start">Autres informations</h4>
+          <table class="content ion-padding font-size-13 bd-radius-10 bd-square full-width" style="padding: 5px!important;">
+            <tr><td>Chiffre d'affaire</td><td> : &nbsp;</td><td>{{article.totalca | number}} {{appserv.getDefaultmoney().abreviation}}</td></tr>
+            <tr><td>Total cash</td><td> : &nbsp;</td><td>{{article.cash | number}} {{appserv.getDefaultmoney().abreviation}}</td></tr>
+            <tr><td>Total dettes</td><td> : &nbsp;</td><td>{{article.debts | number}} {{appserv.getDefaultmoney().abreviation}}</td></tr>
+            <tr><td>Solde</td><td> : &nbsp;</td><td>{{article.sold | number}} {{appserv.getDefaultmoney().abreviation}}</td></tr>
+            <tr><td>Ajouté le</td><td> :&nbsp; </td><td>{{article.service.created_at | date}}</td></tr>
+            <tr><td>Dernière modification</td><td> : </td><td>{{article.service.updated_at | date}}</td></tr>
+          </table>
+    </div>
+    <h2>Période: {{period}}</h2>
+    <h4 class="font-size-15 font-bold-500 bd-square bg-medium-clean ion-padding-start">Mouvements stock</h4>
+    <div>
+          <table class="table" border="1" style="width:100% ;font-size: 12px;">
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Opération</th>
+                <th>Produit</th>
+                <th>Qté.</th>
+                <th>Prix</th>
+                <th>Total</th>
+                <th>Observation</th>
+                <th>Réf.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let mouv of mouvements;let i=index" >
+                <td>{{i+1}}</td>
+                <td>{{mouv.done_at | date}}</td>
+                <td>{{mouv.type==='entry'?'Entrée':'Sortie'}}</td>
+                <td>{{mouv.type_approvement}}</td>
+                <td>{{mouv.service_name}}</td>
+                <td>{{mouv.quantity | number}} {{mouv.uom_symbol}}</td>
+                <td>{{mouv.price | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+                <td>{{mouv.total | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+                <td>{{mouv.motif | titlecase}}</td>
+                <td>{{mouv.uuid}}</td>
+              </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div>
+      <br>
+      <h4 class="font-size-15 font-bold-500 bd-square bg-medium-clean ion-padding-start">Ventes</h4>
+      
+        <table class="table" border="1" style="width:100% ;font-size: 12px;">
+          <caption>Ventes</caption>
+            <thead>
+              <tr>
+                <th>N°</th>
+                <th>Date</th>
+                <th>Facture Id.</th>
+                <th>Op.</th>
+                <th>Qte</th>
+                <th>P.U</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let sell of sells;let i=index">
+                <td>{{i+1}}</td>
+                <td>{{sell.date_operation | date}}</td>
+                <td>{{sell.uuid}}</td>
+                <td>{{sell.type_facture}}</td>
+                <td>{{sell.quantity}} {{article.service.uom_name}}</td>
+                <td>{{sell.price}} {{appserv.getDefaultmoney().abreviation}}</td>
+                <td>{{sell.total}} {{appserv.getDefaultmoney().abreviation}}</td>
+              </tr>
+            </tbody>
+        </table>
+      </div>
+  </div>
+
+</ion-content>
+

@@ -1,0 +1,102 @@
+<ion-content
+  [class]="isModal ? 'premium-onboarding modal-mode' : 'premium-onboarding ion-padding'"
+  [class.dark-mode]="isDarkMode"
+  [class.light-mode]="!isDarkMode"
+>
+  <div class="background-orb orb-one"></div>
+  <div class="background-orb orb-two"></div>
+  <div class="background-orb orb-three"></div>
+
+  <div class="onboarding-wrapper" (mousemove)="onMouseMove($event)">
+    <section class="hero-card glass-card" [style.transform]="parallaxTransform">
+      <div class="hero-left">
+        <div class="premium-badge">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <span>Solution complète de gestion</span>
+        </div>
+
+        <h1>{{ isModal ? 'Infos sur Cero Uzisha' : 'Cero Uzisha' }}</h1>
+
+        <p class="hero-subtitle">
+          Gérez vos ventes, stocks, clients, dépenses, factures et rapports
+          depuis une seule plateforme intelligente.
+        </p>
+
+        <div class="hero-actions" *ngIf="!isModal">
+          <ion-button mode="ios" class="primary-action" (click)="start()">
+            Continuer
+            <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+
+          <button class="ghost-action" type="button" (click)="toggleTheme()">
+            <ion-icon
+              [name]="isDarkMode ? 'sunny-outline' : 'moon-outline'"
+            ></ion-icon>
+            {{ isDarkMode ? 'Mode clair' : 'Mode sombre' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="lottie-shell">
+          <div id="lottieAnimation"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <div class="stat-card glass-card" *ngFor="let stat of stats">
+        <div class="stat-icon" [ngClass]="stat.colorClass">
+          <ion-icon [name]="stat.icon"></ion-icon>
+        </div>
+
+        <div>
+          <h3>{{ stat.value }}</h3>
+          <p>{{ stat.label }}</p>
+        </div>
+
+        <span class="stat-badge" [ngClass]="stat.badgeType">
+          {{ stat.badge }}
+        </span>
+      </div>
+    </section>
+
+    <section class="features-grid">
+      <div
+        class="feature-card glass-card"
+        *ngFor="let item of features"
+        [style.transform]="parallaxTransformSmall"
+      >
+        <div class="feature-top">
+          <div class="feature-icon" [ngClass]="item.colorClass">
+            <ion-icon [name]="item.icon"></ion-icon>
+          </div>
+
+          <span class="feature-badge">{{ item.badge }}</span>
+        </div>
+
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.description }}</p>
+      </div>
+    </section>
+
+    <section class="bottom-panel glass-card">
+      <div>
+        <h2>Travaillez même sans connexion internet</h2>
+        <p>
+          Cero Uzisha vous accompagne en mode offline, puis synchronise vos
+          données lorsque la connexion revient.
+        </p>
+      </div>
+
+      <ion-button
+        mode="ios"
+        class="secondary-action"
+        (click)="start()"
+        *ngIf="!isModal"
+      >
+        Démarrer maintenant
+      </ion-button>
+    </section>
+  </div>
+</ion-content>

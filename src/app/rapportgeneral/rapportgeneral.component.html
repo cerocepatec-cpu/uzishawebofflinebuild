@@ -1,0 +1,472 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-row>
+      <ion-col sizeLg="4" sizeMd="4" sizeSm="8" class="ion-text-left normal-contentbody">
+        <ion-text class="font-size-30 font-bold-600">Dashboard</ion-text>
+        <br>
+        <ion-note class="font-size-12">
+          Situation générale des activités.
+        </ion-note>
+      </ion-col>
+      <ion-col sizeLg="3.9" sizeMd="3.9" sizeSm="4" class="contentbody">
+        <ion-item lines="none" class="contentbody">
+          <ion-searchbar mode="ios" placeholder="Que voulez-vous?" slot="end" class="smalldevicehidden"></ion-searchbar>
+          <ion-icon name="calendar" slot="end" color="warning" (click)="dashboardperiodfilter()"></ion-icon>
+        </ion-item>
+      </ion-col>
+      <ion-col sizeLg="4.1" class="smalldevicehidden contentbody">
+        <ion-item lines="none" class="default-avatar-item user-bloc colorleftside">
+          <ion-avatar slot="start">
+            <ion-img [src]="actualuser.avatar?appserv.imgUrl+actualuser.avatar:''" *ngIf="actualuser.avatar"></ion-img>
+            <ion-text *ngIf="!actualuser.avatar" color="light" class="font-size-30 font-bold-600">
+              {{appserv.getactualuser().user_name | slice:0:1 | uppercase}}
+            </ion-text>
+          </ion-avatar>
+          <ion-label>
+            <h2><ion-text class="font-size-11">{{actualuser.user_name | titlecase}}</ion-text></h2>
+            <h4><ion-note class="font-size-11">{{actualuser.user_mail?actualuser.user_mail:actualuser.user_phone?actualuser.user_phone:actualuser.note | titlecase}}</ion-note></h4>
+          </ion-label>
+          <ion-icon name="ellipsis-vertical-outline" color="dark"></ion-icon>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+    <ion-row class="largedevicehidden contentbody">
+      <ion-col size="12">
+        <ion-searchbar mode="ios" placeholder="Que voulez-vous?" class="font-size-12"></ion-searchbar>
+      </ion-col>
+    </ion-row>
+  </ion-toolbar>
+  <ion-progress-bar *ngIf="showprogress" type="indeterminate" mode="ios"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody cartpreview-90 ion-margin-bottom">
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content
+      pullingIcon="chevron-down-circle-outline"
+      pullingText="Pull to refresh"
+      refreshingSpinner="circles"
+      refreshingText="Recharge des données...">
+    </ion-refresher-content>
+  </ion-refresher>
+<ion-grid>
+  <ion-row>
+    <ion-col sizeLg="8">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="12" class="smalldevicehidden">
+            <ion-row >
+              <ion-col sizeLg="3" (click)="gotoinvoices()" *ngIf="appserv.permissionFilter('Rapports', 'sell')">
+                  <ion-card mode="ios" class="ion-padding ion-border-radius-20 display-flex-center">
+                      <ion-tab-button class="ion-text-center">
+                        <ion-text class="font-bold-600 font-size-16" color="dark">{{total_cash | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></ion-text>
+                           <ion-label>
+                            <ion-avatar class="border-rounded-avatar display-flex-center ion-icon-width-30" slot="start">
+                              <ion-icon name="cash-outline" color="secondary" size="large"></ion-icon>
+                            </ion-avatar>
+                             <br>
+                            <ion-note class="font-bold-600 font-size-12">Ventes Cash</ion-note>
+                           </ion-label>
+                      </ion-tab-button>
+                  </ion-card>
+              </ion-col>
+              <ion-col sizeLg="3" (click)="gotodebts()" *ngIf="appserv.permissionFilter('Rapports', 'sell')">
+                <ion-card mode="ios" class="border-radius-20 ion-padding display-flex-center">
+                  <ion-tab-button class="display-flex-center">
+                    <ion-text class="font-bold-600 font-size-16" color="dark">{{total_credits | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></ion-text>
+                    <ion-label>
+                      <ion-avatar class="border-rounded-avatar display-flex-center ion-icon-width-30" slot="start">
+                        <ion-icon name="cart-outline" color="warning" size="large"></ion-icon>
+                      </ion-avatar>
+                       <br>
+                      <ion-note class="font-bold-600 font-size-12">Ventes Crédit</ion-note>
+                     </ion-label>
+                  </ion-tab-button>
+              </ion-card>
+              </ion-col>
+              <ion-col sizeLg="3" (click)="gotoentries()"  *ngIf="appserv.permissionFilter('Entrée argent', 'view')">
+                <ion-card mode="ios" class="border-radius-20 ion-padding">
+                  <ion-tab-button class="ion-text-center">
+                    <ion-text class="font-bold-600 font-size-16" color="dark">{{total_entries | number }} <span class="font-size-13">{{defaultMoney.abreviation}}</span></ion-text>
+                    <ion-label>
+                      <ion-avatar class="border-rounded-avatar display-flex-center ion-icon-width-30" slot="start">
+                        <ion-icon name="arrow-down-outline" color="success" size="large"></ion-icon>
+                      </ion-avatar>
+                       <br>
+                      <ion-note class="font-bold-600 font-size-12">Entrées argent</ion-note>
+                     </ion-label>
+                  </ion-tab-button>
+                </ion-card>
+              </ion-col>
+              <ion-col sizeLg="3" (click)="gotoexpenditures()" *ngIf="appserv.permissionFilter('depenses', 'view')">
+                <ion-card mode="ios" class="border-radius-20 ion-padding">
+                  <ion-tab-button class="ion-text-center">
+                    <ion-text class="font-bold-600 font-size-16" color="dark">{{total_expenditures | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></ion-text>
+                    <ion-label>
+                      <ion-avatar class="border-rounded-avatar display-flex-center ion-icon-width-30" slot="start">
+                        <ion-icon name="arrow-up-outline" color="danger" size="large"></ion-icon>
+                      </ion-avatar>
+                       <br>
+                      <ion-note class="font-bold-600 font-size-12">Dépenses</ion-note>
+                     </ion-label>
+                    </ion-tab-button>
+                </ion-card>
+              </ion-col>
+            </ion-row>
+
+          </ion-col>
+          <ion-col size="12" class="largedevicehidden">
+              <ion-grid>
+                <ion-row>
+                  <ion-col size="6" *ngIf="appserv.permissionFilter('Rapports', 'sell')">
+                    <ion-item lines="none" (click)="gotoinvoices()" class="dashboard-summary-item contentbody">
+                      <ion-avatar class="border-rounded-avatar ion-icon-width-20">
+                        <ion-icon name="cash"  size="small" color="success"></ion-icon>
+                      </ion-avatar>
+                      <ion-label>
+                        <p class="item-label-title">
+                          <ion-text>{{total_cash | number}} {{defaultMoney.abreviation}}</ion-text>
+                        </p>
+                        <p class="secondpara">
+                          Ventes Cash
+                        </p>
+                      </ion-label>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col size="6" *ngIf="appserv.permissionFilter('Rapports', 'sell')">
+                    <ion-item lines="none" (click)="gotodebts()" class="dashboard-summary-item contentbody">
+                      <ion-avatar class="border-rounded-avatar ion-icon-width-20">
+                        <ion-icon name="cart"  size="small" color="warning"></ion-icon>
+                      </ion-avatar>
+                      <ion-label>
+                        <p class="item-label-title">
+                          <ion-text>{{total_credits | number}} {{defaultMoney.abreviation}}</ion-text>
+                        </p>
+                        <p class="secondpara">
+                          Ventes Crédits
+                        </p>
+                      </ion-label>
+                    </ion-item>
+                  </ion-col>
+                </ion-row>
+                <ion-row>
+                  <ion-col size="6" *ngIf="appserv.permissionFilter('Entrée argent', 'view')">
+                    <ion-item lines="none" (click)="gotoentries()" class="dashboard-summary-item contentbody">
+                      <ion-avatar class="border-rounded-avatar ion-icon-width-20">
+                        <ion-icon name="arrow-down-outline"  size="small" color="primary"></ion-icon>
+                      </ion-avatar>
+                      <ion-label>
+                        <p class="item-label-title">
+                          <ion-text>{{total_entries | number}} {{defaultMoney.abreviation}}</ion-text>
+                        </p>
+                        <p class="secondpara">
+                          Entrées argent
+                        </p>
+                      </ion-label>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col size="6">
+                    <ion-item lines="none" (click)="gotoexpenditures()" class="dashboard-summary-item contentbody" *ngIf="appserv.permissionFilter('depenses', 'view')">
+                      <ion-avatar class="border-rounded-avatar ion-icon-width-20">
+                        <ion-icon name="arrow-up-outline"  size="small" color="danger"></ion-icon>
+                      </ion-avatar>
+                      <ion-label>
+                        <p class="item-label-title">
+                          <ion-text>{{total_expenditures | number}} {{defaultMoney.abreviation}}</ion-text>
+                        </p>
+                        <p class="secondpara">
+                          Dépenses
+                        </p>
+                      </ion-label>
+                    </ion-item>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="!appserv.isMyDeviceConnected()">
+          <ion-col size="12">
+            
+              <ion-card mode="ios" color="warning" class="ion-padding display-flex-center">
+                <ion-text color="light">
+                  Veuillez vous connecter à Internet pour récupérer les données de cette page!
+                </ion-text>
+              </ion-card>
+          
+          </ion-col>
+        </ion-row>
+        <ion-row class="largedevicehidden">
+          <ion-col size="12">
+            <br>
+            <ion-item class="dashboard-summary-item contentbody light-shadow bd-radius-10" lines="none" *ngIf="appserv.permissionFilter('Rapports', 'view')">
+              <ion-avatar class="border-rounded-avatar ion-icon-width-20">
+                <ion-icon name="checkmark-outline"></ion-icon>
+              </ion-avatar>
+              <ion-label>
+                <p class="item-label-title font-size-12">Votre solde pour cette période est de</p>
+                <p class="secondpara font-size-12 text-wrapped"> {{sold_fund | number}} {{defaultMoney.abreviation}}</p>
+                <p class="secondpara"><ion-note class="font-size-11">{{from!==to? "Du " + appserv.frdate(from) + " au "+ appserv.frdate(to):"Du "+ appserv.frdate(from)}}</ion-note></p>
+              </ion-label>
+              <ion-icon [name]="sold_fund>0?'thumbs-up':'thumbs-down'" [color]="sold_fund>0?'success':'danger'" size="small" color="success"></ion-icon>
+            </ion-item>
+          </ion-col>
+        </ion-row>
+        <ion-row class="largedevicehidden">
+          <ion-col size="12">
+            <hr class="hr">
+          </ion-col>
+        </ion-row>
+        <ion-row class="largedevicehidden">
+          <ion-col size="12">
+            <div  class="display-flex-center">
+              <div class="soldcanvas">
+                <canvas id="soldcanvas2">{{soldChart}}</canvas>
+              </div>
+            </div>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="appserv.actualUser.user_type==='super_admin'">
+          <ion-col size="12">
+            <ion-text class="font-size-20 font-bold-600">Portefeuille Fidélité ({{totalfidelity | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span>)</ion-text>
+            <ion-card mode="ios">
+                <ion-grid>
+                  <ion-row>
+                    <ion-col size="12" size-lg="4" style="border-right: 3px solid rgb(164, 164, 221);">
+                      <ion-text class="ion-padding-start">POINTS</ion-text>
+                      <ion-buttons>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Octroyées</ion-chip>
+                          <ion-label>
+                            {{totalEntriesPoints | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Utilisées</ion-chip>
+                          <ion-label>
+                            {{totalSellBypoints | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                      </ion-buttons>
+
+                    </ion-col>
+                    <ion-col size="12" size-lg="4" style="border-right: 3px solid rgb(164, 164, 221);">
+                      <ion-text class="ion-padding-start">BONUS</ion-text>
+                      <ion-buttons>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Octroyées</ion-chip>
+                          <ion-label>
+                            {{totalEntriesBonus | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Utilisées</ion-chip>
+                          <ion-label>
+                            {{totalSellByBonus | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                      </ion-buttons>
+                    </ion-col>
+                    <ion-col size="12" size-lg="4" style="border-right: 3px solid rgb(164, 164, 221);">
+                      <ion-text class="ion-padding-start">CAUTIONS</ion-text>
+                      <ion-buttons>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Entrées</ion-chip>
+                          <ion-label>
+                            {{ totalEntriesCautions | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                        <ion-tab-button>
+                          <ion-chip class="font-size-12">Utilisées</ion-chip>
+                          <ion-label>
+                            {{ totalSellByCautions | number}} {{defaultMoney.abreviation}}
+                          </ion-label>
+                        </ion-tab-button>
+                      </ion-buttons>
+                    </ion-col>
+                  </ion-row>
+                </ion-grid>
+            </ion-card>
+          </ion-col>
+        </ion-row>
+        <ion-row class="ion-padding-top">
+            <ion-col size="12" class="ion-padding-end" *ngIf="appserv.permissionFilter('Rapports', 'finances')">
+              <ion-text class="font-size-20 font-bold-600">Dernières clôtures ({{total_fences | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span>)</ion-text>
+              <!-- <ion-icon name="filter-outline" class="ion-float-end" color="dark" [matMenuTriggerFor]="fencesMenu"></ion-icon> -->
+                <br>
+              <ion-note class="font-size-10">Du {{from | date}} au {{to | date}}</ion-note>
+              <br> <br>
+              <ion-item mode="ios" lines="none" class="contentbody second-bd-rounded dashboard-summary-item ion-margin-bottom" detail="false" *ngFor="let fence of fences" (click)="menufence(fence)">
+                <ion-avatar slot="start" class="border-rounded-avatar ion-icon-width-20">
+                  <ion-icon name="person-outline"></ion-icon>
+                </ion-avatar>
+                <ion-label>
+                  <p class="item-label-title font-size-12">{{fence.user_name | titlecase}}</p>
+                  <p class="secondpara font-size-11"> {{fence.amount_due | number}} {{defaultMoney.abreviation}}</p>
+                  <p class="secondpara font-size-11"> {{fence.created_at | date}}</p>
+                </ion-label>
+                <ion-text class="font-bold-600 font-size-12" color="dark">Solde : {{fence.sold | number}}</ion-text>
+                <ion-icon name="chevron-forward" size="small" slot="end"></ion-icon>
+               </ion-item> 
+             
+              <mat-menu #fencesMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="deletefilterfences()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                <button mat-menu-item (click)="fencesfilterbyagent()"><ion-text class="font-size-11">Vendeurs</ion-text></button>
+                <button mat-menu-item (click)="fencesperiodicfilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+                <button mat-menu-item (click)="fencesfilterPOS()"><ion-text class="font-size-11">POS</ion-text></button>
+              </mat-menu>
+            </ion-col>
+          </ion-row>
+          <ion-row class="">
+            <ion-col sizeLg="12" sizeMd="12" sizeSm="12" class="ion-padding-end">
+              <br>
+              <ion-text class="font-size-20 font-bold-600">Balance des comptes</ion-text>
+              <!-- <ion-icon name="filter-outline" class="ion-float-end" color="dark" [matMenuTriggerFor]="BalanceMenu"></ion-icon> -->
+              <br>
+              <ion-note class="font-size-12">Du {{from | date}} au {{to | date}}</ion-note>
+              <div class="balancecanvas smalldevicehidden">
+                <canvas id="canvas">{{chart}}</canvas>
+              </div>
+
+              <mat-menu #BalanceMenu="matMenu" xPosition="before">
+                <button mat-menu-item (click)="deletefilterbalance()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                <button mat-menu-item (click)="filterbalancePOS()"><ion-text class="font-size-11">POS</ion-text></button>
+                <button mat-menu-item (click)="balanceperiodicfilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+              </mat-menu>
+            </ion-col>
+            <ion-col size="12" class="colorleftside ion-padding-bottom" *ngIf="appserv.permissionFilter('Rapports', 'sell')">
+              <br>
+              <ion-text class="font-size-20 font-bold-600">Dettes ({{total_debts | number}} {{defaultMoney.abreviation}})</ion-text>
+              <!-- <ion-icon name="filter-outline" class="ion-float-end" [matMenuTriggerFor]="menuDebts"></ion-icon> -->
+              <br>
+              <ion-note class="font-size-10">Du {{from | date}} au {{to | date}}</ion-note>
+                <br>
+                  <ion-item mode="ios" lines="none" class="contentbody second-bd-rounded dashboard-summary-item ion-margin-bottom" detail="false" *ngFor="let debt of debts">
+                      <ion-avatar slot="start" class="border-rounded-avatar ion-icon-width-20">
+                        <ion-icon name="person-outline"></ion-icon>
+                      </ion-avatar>
+                      <ion-label>
+                        <p class="item-label-title font-size-12">{{debt.customerName}}</p>
+                        <p class="secondpara font-size-11">{{debt.created_at | date}}</p>
+                      </ion-label>
+                      <ion-text class="font-bold-600 font-size-12" color="dark">{{debt.sold | number}} {{defaultMoney.abreviation}}</ion-text>
+                      <ion-icon name="chevron-forward" size="small" slot="end"></ion-icon>
+                  </ion-item>  
+                <mat-menu #menuDebts="matMenu" xPosition="before">
+                  <button mat-menu-item (click)="deletefilterDebts()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                  <button mat-menu-item (click)="debtfilterbyagent()"><ion-text class="font-size-11">Agents</ion-text></button>
+                  <button mat-menu-item (click)="debtfilterbyCustomer()"><ion-text class="font-size-11">Clients</ion-text></button>
+                  <button mat-menu-item (click)="debtfilterbyPOS()"><ion-text class="font-size-11">POS</ion-text></button>
+                  <button mat-menu-item (click)="debtperiodicfilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+                </mat-menu>
+            </ion-col>
+            <ion-col size="12" class="colorleftside ion-padding-bottom smalldevicehidden" *ngIf="appserv.permissionFilter('Rapports', 'finances')">
+              <br>
+              <ion-text class="font-size-20 font-bold-600">Dépenses ({{total_expenditures | number}} {{defaultMoney.abreviation}})</ion-text>
+              <!-- <ion-icon name="filter-outline" color="dark" [matMenuTriggerFor]="menuexpenditures" class="ion-float-end"></ion-icon> -->
+              <br>
+              <ion-note class="font-size-10">Du {{from | date}} au {{to | date}}</ion-note>
+              <br>
+              <ion-item mode="ios" lines="none" class="contentbody second-bd-rounded dashboard-summary-item ion-margin-bottom" detail="false" *ngFor="let expend of expenditures">
+                <ion-avatar slot="start" class="border-rounded-avatar ion-icon-width-20">
+                  <ion-icon name="book-outline"></ion-icon>
+                </ion-avatar>
+                <ion-label>
+                  <p class="item-label-title font-size-12">{{expend.account_name | titlecase}}</p>
+                  <p class="secondpara font-size-11">{{expend.created_at | date}} - {{expend.user_name | titlecase}}</p>
+                </ion-label>
+                <ion-text class="font-bold-600 font-size-12" color="dark">{{expend.amount | number}} {{defaultMoney.abreviation}}</ion-text>
+                <ion-icon name="chevron-forward" size="small" slot="end"></ion-icon>
+              </ion-item> 
+                <mat-menu #menuexpenditures="matMenu" xPosition="before">
+                  <button mat-menu-item (click)="deletefilterExpenditures()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                  <button mat-menu-item (click)="ExpendituresFilterbyAgent()"><ion-text class="font-size-11">Agents</ion-text></button>
+                  <button mat-menu-item (click)="ExpendituresFilterbyAccount()"><ion-text class="font-size-11">Compte</ion-text></button>
+                  <button mat-menu-item (click)="ExpendituresFilterbyPOS()"><ion-text class="font-size-11">POS</ion-text></button>
+                  <button mat-menu-item (click)="ExpendituresPeriodicFilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+                </mat-menu>
+            </ion-col>
+            <ion-col size="12" class="colorleftside ion-padding-bottom smalldevicehidden" *ngIf="appserv.permissionFilter('Rapports', 'finances')">
+              <br>
+              <ion-text class="font-size-20 font-bold-600">Entrées argents ({{total_entries | number}} {{defaultMoney.abreviation}})</ion-text>
+              <!-- <ion-icon name="filter-outline" color="dark" class="ion-float-end" [matMenuTriggerFor]="menuOthersEntries"></ion-icon> -->
+              <br>
+              <ion-note class="font-size-10">Du {{from | date}} au {{to | date}}</ion-note>
+              <br>
+              <ion-item mode="ios" lines="none" class="contentbody second-bd-rounded dashboard-summary-item ion-margin-bottom" detail="false" *ngFor="let entry of entries">
+                <ion-avatar slot="start" class="border-rounded-avatar ion-icon-width-20">
+                  <ion-icon name="book-outline"></ion-icon>
+                </ion-avatar>
+                <ion-label>
+                  <p class="item-label-title font-size-12">{{entry.account_name | titlecase}}</p>
+                  <p class="secondpara font-size-11">{{entry.created_at | date}} - {{entry.user_name | titlecase}}</p>
+                </ion-label>
+                <ion-text class="font-bold-600 font-size-12" color="dark">{{entry.amount | number}} {{defaultMoney.abreviation}}</ion-text>
+                <ion-icon name="chevron-forward" size="small" slot="end"></ion-icon>
+              </ion-item> 
+
+                <br>
+                <mat-menu #menuOthersEntries="matMenu" xPosition="before">
+                  <button mat-menu-item (click)="deletefilterEntries()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                  <button mat-menu-item (click)="EntriesFilterbyAgent()"><ion-text class="font-size-11">Agents</ion-text></button>
+                  <button mat-menu-item (click)="EntriesFilterbyAccount()"><ion-text class="font-size-11">Compte</ion-text></button>
+                  <button mat-menu-item (click)="EntriesFilterbyPos()"><ion-text class="font-size-11">POS</ion-text></button>
+                  <button mat-menu-item (click)="EntriesPeriodicFilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+                </mat-menu> 
+            </ion-col>
+          </ion-row>
+      </ion-grid>
+    </ion-col>
+    <ion-col sizeLg="4" class="leftside smalldevicehidden">
+        <ion-grid>
+          <ion-row>
+              <ion-col size="12" *ngIf="appserv.permissionFilter('Rapports', 'finances')">
+                <ion-text class="ion-float-end font-size-15">Du {{from | date}} au {{to | date}}</ion-text>
+                <ion-card color="secondary" mode="ios" class="ion-padding">
+                    <ion-tab-button> 
+                      <ion-text class="font-size-15" color="light">Solde en Caisse</ion-text>
+                      <ion-note class="font-size-16" [color]="sold_fund<0?'danger':'light'">{{sold_fund | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></ion-note>
+                    </ion-tab-button>
+                </ion-card>
+                <div  class="display-flex-center">
+                  <div class="soldcanvas">
+                    <canvas id="soldcanvas">{{soldChart}}</canvas>
+                  </div>
+                </div>
+                
+              </ion-col>
+          </ion-row>
+          <ion-row class="ion-padding-top">
+            <ion-col size="12" class="colorleftside ion-padding-bottom" *ngIf="appserv.permissionFilter('Rapports', 'finances')">
+                <ion-text class="font-size-20 font-bold-600">Statistiques des comptes</ion-text>
+                <!-- <ion-icon name="filter-outline" color="dark" class="ion-float-end" [matMenuTriggerFor]="AccountMenu"></ion-icon> -->
+                <br>
+                <ion-segment mode="ios" [(ngModel)]="accountsegment" (ngModelChange)="accountsegmentfilter()">
+                    <ion-segment-button value="all">Tout</ion-segment-button>
+                    <ion-segment-button value="withdraw">Sorties</ion-segment-button>
+                    <ion-segment-button value="entries">Entrées</ion-segment-button>
+                </ion-segment>
+                <hr class="hr">
+                <ion-note class="ion-float-end font-bold-600">Total : {{totalaccounts | number}} {{defaultMoney.abreviation}}</ion-note>
+                <ion-item lines="none" class="condensed-item-20 colorleftside" *ngFor="let account of accounts">
+                  <ion-avatar class="leftside-border-rounded-avatar display-flex-center ion-icon-width-15">
+                    <ion-icon name="book-outline" color="danger"></ion-icon>
+                  </ion-avatar>
+                  <ion-label>
+                    <p class="item-label-title font-size-13">{{account.account.name}}</p>
+                    <p class="secondpara" *ngIf="showaccountentry">E:{{account.entries_amount | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></p>
+                    <p class="secondpara" *ngIf="showaccountexp">S:{{account.expenditures_amount | number}} <span class="font-size-13">{{defaultMoney.abreviation}}</span></p>
+                  </ion-label>
+                </ion-item> 
+                <mat-menu #AccountMenu="matMenu" xPosition="before">
+                  <button mat-menu-item (click)="deletefilteraccount()"><ion-text class="font-size-11" color="danger">Annuler le filtre</ion-text></button>
+                  <button mat-menu-item (click)="accountsfilterbyagent()"><ion-text class="font-size-11">Agents</ion-text></button>
+                  <button mat-menu-item (click)="accountAccountfilter()"><ion-text class="font-size-11">Compte</ion-text></button>
+                  <button mat-menu-item (click)="accountperiodicfilter()"><ion-text class="font-size-11">Périodique</ion-text></button>
+                  <button mat-menu-item (click)="accountPOSfilter()"><ion-text class="font-size-11">POS</ion-text></button>
+                </mat-menu>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+    </ion-col>
+  </ion-row>
+</ion-grid>
+    
+</ion-content>

@@ -1,0 +1,86 @@
+<ion-header class="ion-no-border ion-no-padding">
+  <ion-toolbar class="ion-no-border ion-no-padding">
+    <ion-item lines="none" class="contentbody">
+      <ion-icon name="chevron-back-outline" color="warning" slot="start" (click)="appserv.closemodal()"></ion-icon>
+        <ion-label>
+          <p class="item-label-title font-size-16 font-bold-600">Aperçu avant impréssion</p>
+        </ion-label>
+        <ion-icon name="print-outline" size="small" color="warning" slot="end" (click)="print('bloctoprint')"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+</ion-header>
+<ion-content class="contentbody" [scrollY]="true" [scrollX]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+  <div id="header-bloc" hidden>
+    <div class="header">
+      <ion-text class="font-size-20 font-bold-600" *ngIf="posprintoptions.name && appserv.getactualEse().name">{{appserv.getactualEse().name | uppercase}}</ion-text> <br *ngIf="posprintoptions.name && appserv.getactualEse().name">
+      <ion-text *ngIf="posprintoptions.adresse && appserv.getactualEse().adresse ">{{appserv.getactualEse().adresse}}</ion-text> <br *ngIf="posprintoptions.adresse && appserv.getactualEse().adresse ">
+      <ion-text *ngIf="posprintoptions.description && appserv.getactualEse().description ">{{appserv.getactualEse().description}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.num_impot && appserv.getactualEse().num_impot ">NUMERO IMPOT: {{appserv.getactualEse().num_impot}}</ion-text> <br *ngIf="posprintoptions.description && appserv.getactualEse().description ">
+      <ion-text *ngIf="posprintoptions.national_identification && appserv.getactualEse().national_identification">ID. NAT.: {{appserv.getactualEse().national_identification}}</ion-text> <br *ngIf="posprintoptions.national_identification && appserv.getactualEse().national_identification">
+      <ion-text *ngIf="posprintoptions.rccm && appserv.getactualEse().rccm">RCCM: {{appserv.getactualEse().rccm}}</ion-text> <br>
+      <ion-text *ngIf="posprintoptions.phone && appserv.getactualEse().phone ">CONTACT: {{appserv.getactualEse().phone}}</ion-text> <br *ngIf="posprintoptions.phone && appserv.getactualEse().phone ">
+    </div>
+    <div class="suheader ion-no-padding">
+      <ion-text>Imprimé le {{appserv.today.toLocaleDateString('fr')}} à {{appserv.today.getHours()}}h {{appserv.today.getMinutes()}}min {{appserv.today.getSeconds()}}s</ion-text> <br>
+      <ion-text>Par :{{appserv.getactualuser().user_name | titlecase}}</ion-text> <br>
+    </div>
+  </div>
+  <div #bloctoprint id="bloctoprint" class="content ion-padding">
+    <h2>SITUATION GENERALE DES FOURNISSEURS</h2>
+    
+    <hr class="hr">
+    <h4>CUMUL</h4>
+    <table class="table" border="1" style="width:100% ;font-size: 12px;">
+      <thead>
+        <tr>
+          <th class="text-right font-size-15">C.A</th>
+          <th class="text-right font-size-15">CASH</th>
+          <th class="text-right font-size-15">DETTES</th>
+          <th class="text-right font-size-15">PAYES</th>
+          <th class="text-right font-size-15">SOLDE</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="text-right">{{totalca | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+          <td class="text-right">
+            {{totalcash | number}} {{appserv.getDefaultmoney().abreviation}}
+          </td>
+          <td class="text-right font-size-14">{{totaldebts | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+          <td class="text-right font-size-14">{{totaladvances | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+          <td class="text-right font-size-14">{{totalsold | number}} {{appserv.getDefaultmoney().abreviation}}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h4>DETAILS <span>PAR FOURNISSEUR</span></h4>
+    <table class="table" border="1" style="width:100% ;font-size: 12px;">
+      <thead>
+        <tr>
+          <th class="text-left">N°</th>
+          <th class="text-left">Noms</th>
+          <th class="text-left">Contacts</th>
+          <th class="text-right">Total C.A</th>
+          <th class="text-right">Cash</th>
+          <th class="text-right">Dettes</th>
+          <th class="text-right">Payés</th>
+          <th class="text-right">Solde</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let provider of listproviders; let c=index;">
+          <td class="text-left">{{c+1}}</td>
+          <td class="text-left">{{provider.providerName | titlecase}}</td>
+          <td class="text-left text-wrapped">
+           {{provider.phone}} <br>{{provider.mail}}
+          </td>
+          <td class="text-right">{{provider.totalca | number}}</td>
+          <td class="text-right">{{provider.cash | number}}</td>
+          <td class="text-right">{{provider.debts | number}} {{defaultMoney.abreviation}}</td>
+          <td class="text-right">{{provider.advances | number}} {{defaultMoney.abreviation}}</td>
+          <td class="text-right">{{provider.sold | number}} {{defaultMoney.abreviation}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ion-content>

@@ -1,0 +1,175 @@
+
+<ion-header class="ion-no-border ion-no-padding">
+  <ion-toolbar class="contentbody">
+    <ion-item lines="none" class="contentbody">
+      <ion-icon name="chevron-back-outline" color="warning" slot="start" (click)="closemodal()"></ion-icon>
+        <ion-label>
+          <p class="item-label-title font-size-16 font-bold-600">{{servicesent.service.name | titlecase}}</p>
+          <p class="secondpara font-size-9">
+            {{servicesent.service.description}}
+          </p>
+        </ion-label>
+        <ion-icon name="document-outline" size="small" color="warning" slot="end" (click)="gotoedit()" *ngIf="appserv.permissionFilter('fournisseurs','edit')"></ion-icon>
+        <ion-icon name="trash-outline" size="small" color="warning" slot="end" (click)="deleteproduct()" *ngIf="appserv.permissionFilter('produits', 'delete')"></ion-icon>
+        <ion-icon name="print-outline" size="small" color="warning" slot="end" (click)="printgeneraldetail()"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" mode="ios" *ngIf="showprogress"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody ion-padding" [scrollY]="true" [scrollX]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+
+  <ion-card class="bd-radius-10 margin-btm-15 ion-padding" mode="ios">
+    <ion-text class="font-bold-600 font-size-16">Chiffre d'affaire Total: {{(servicesent.totalca?servicesent.totalca:0) | number}} {{appserv.getDefaultmoney().abreviation}}</ion-text>
+  </ion-card>
+
+  <ion-card mode="ios">
+    <ion-item class="font-size-12" lines="none">
+      <ion-text slot="start">Prix</ion-text>
+    </ion-item>
+
+    <div class="block">
+      <ion-item lines="full" class="contentbody font-size-11" *ngFor="let pricing of listpricing" >
+        <ion-note slot="start" class="font-bold-600" [color]="pricing.principal===1?'primary':''">{{pricing.label | titlecase}} : {{pricing.price | number}} {{pricing.abreviation | uppercase}}</ion-note>
+        <ion-icon name="checkmark-outline" color="secondary" *ngIf="pricing.principal" slot="end" size="small"></ion-icon>
+      </ion-item> 
+      
+      <ion-item lines="full" class="contentbody font-size-11" >
+        <ion-avatar slot="start" class="square-avatar-secondary"><ion-icon name="information" color="dark"></ion-icon></ion-avatar> 
+        <ion-label>
+          <h2 class="font-size-12 item-label-title"><ion-text>Coût</ion-text></h2>
+        </ion-label> 
+        <ion-note>
+          {{(servicesent.service.coast?servicesent.service.coast:0) | number}} {{appserv.getDefaultmoney().abreviation}}
+        </ion-note>
+      </ion-item>
+    </div>
+  </ion-card>
+
+  <ion-card class=" bd-radius-10 margin-btm-15" mode="ios">
+    <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset">
+      <ion-avatar slot="start" class="square-avatar-secondary"><ion-icon name="information" color="dark"></ion-icon></ion-avatar> 
+      <ion-label>
+        <h2 class="font-size-12 item-label-title"><ion-text>Appliquer la TVA</ion-text></h2>
+      </ion-label> 
+      <ion-note>
+        <ion-icon size="small" [name]="servicesent.service.has_vat?'thumbs-up-outline':'thumbs-down-outline'"></ion-icon>
+      </ion-note> 
+   </ion-item> 
+   
+   <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset">
+      <ion-avatar slot="start" class="square-avatar-secondary"><ion-icon name="information" color="dark"></ion-icon></ion-avatar> 
+      <ion-label>
+        <h2 class="font-size-12 item-label-title"><ion-text> Bonus applicable</ion-text></h2>
+      </ion-label> 
+      <ion-note>
+        <ion-icon size="small" [name]="servicesent.service.has_vat?'thumbs-up-outline':'thumbs-down-outline'"></ion-icon>
+      </ion-note> 
+   </ion-item>
+  </ion-card>
+
+  <ion-card class=" bd-radius-10 margin-btm-15" mode="ios">
+      <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset">
+        <ion-avatar slot="start" class="square-avatar-secondary"><ion-icon name="cart"></ion-icon></ion-avatar> 
+        <ion-label>
+          <h2 class="font-size-12 item-label-title"><ion-text>Cash</ion-text></h2>
+        </ion-label> 
+        <ion-note>
+          {{(servicesent.cash?servicesent.cash:0) | number}} {{appserv.getDefaultmoney().abreviation}}
+        </ion-note> 
+     </ion-item>
+     
+     <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset" detail="true" (click)="debts()">
+        <ion-avatar slot="start" class="square-avatar-warning"><ion-icon name="cart"></ion-icon></ion-avatar> 
+        <ion-label>
+          <h2 class="font-size-12 item-label-title"><ion-text>Dettes</ion-text></h2>
+        </ion-label>
+        <ion-note>
+          {{(servicesent.debts?servicesent.debts:0) | number}} {{appserv.getDefaultmoney().abreviation}}
+        </ion-note> 
+     </ion-item> 
+     
+     <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset" detail="true" (click)="payments()">
+        <ion-avatar slot="start" class="square-avatar-success"><ion-icon name="cart"></ion-icon></ion-avatar> 
+        <ion-label>
+          <h2 class="font-size-12 item-label-title"><ion-text>Paiements</ion-text></h2>
+        </ion-label> 
+        <ion-note>
+          {{(servicesent.advances?servicesent.advances:0) | number}} {{appserv.getDefaultmoney().abreviation}}
+        </ion-note> 
+     </ion-item>
+     
+     <ion-item class="font-size-12 default-list-item2" mode="ios" lines="inset">
+        <ion-avatar slot="start" class="square-avatar-danger"><ion-icon name="cart"></ion-icon></ion-avatar> 
+        <ion-label>
+          <h2 class="font-size-12 item-label-title"><ion-text>Solde</ion-text></h2>
+        </ion-label>
+        <ion-note>
+          {{(servicesent.sold?servicesent.sold:0) | number}} {{appserv.getDefaultmoney().abreviation}}
+        </ion-note>  
+     </ion-item> 
+
+     <ion-item  class="font-size-12 default-list-item2" mode="ios" lines="none" detail="true" (click)="gotostockhistory()">
+      <ion-avatar slot="start" class="square-avatar-primary"><ion-icon name="sync"></ion-icon></ion-avatar> 
+      <ion-label>
+        <h2 class="font-size-12 item-label-title"><ion-text>Nombre Op. faites</ion-text></h2>
+      </ion-label>
+      <ion-note>
+        {{(servicesent.totalstockprovided?servicesent.totalstockprovided:0) | number}}
+      </ion-note>  
+     </ion-item> 
+  </ion-card>
+
+  <ion-item lines="none" class="contentbody margin-btm-25 font-bold-500 smallavatar">
+    <ion-text slot="start" class="font-size-14 smalldevicehidden"> Mouvements ({{mouvements.length}})</ion-text>
+    <ion-segment mode="ios" slot="end" [(ngModel)]="filtercriteria" (ionChange)="handlefilterchange($event)">
+      <ion-segment-button value="all">Toutes</ion-segment-button>
+      <ion-segment-button value="entry">Entrées</ion-segment-button>
+      <ion-segment-button value="withdraw">Sorties</ion-segment-button>
+    </ion-segment>
+    <ion-avatar slot="end" (click)="gotostockhistory()"><ion-icon name="search-outline" size="small"></ion-icon></ion-avatar>
+  </ion-item>
+  <br> <br>
+  <ion-note class="ion-padding-start font-size-12">
+    Période: {{period}} 
+    <div class="ion-float-right font-size-9">
+      <ion-note class="font-size-9 cursor-pointer"  style="padding: 3px!important; border-radius: 5px!important;background-color:#d7d5d5;" (click)="filtermouvementsbytype('all')">Annuler</ion-note> &nbsp; &nbsp;
+      <ion-note class="font-size-9 cursor-pointer"  style="padding: 3px!important; border-radius: 5px!important;background-color:#d7d5d5;" (click)="filtermouvementsbytype('cash')">Cash</ion-note> &nbsp; &nbsp;
+      <ion-note class="font-size-9 cursor-pointer"  style="padding: 3px!important; border-radius: 5px!important;background-color:#d7d5d5;" (click)="filtermouvementsbytype('credit')">Crédit</ion-note>
+    </div>
+   
+  </ion-note>
+  <ion-card class="bd-radius-10 ion-padding" mode="ios">
+    <ion-item class="default-item-list bd-radius-10" *ngIf="mouvements.length===0" color="warning">
+     <ion-text class="font-size-13">Aucune opération déjà faite</ion-text>
+    </ion-item>
+    <ion-item mode="ios" class="default-list-item3"  lines="inset" *ngFor="let mouv of mouvements | slice:0:5" >
+      <ion-avatar slot="start"><ion-icon [name]="mouv.type==='withdraw'?'arrow-up':'arrow-down'"></ion-icon></ion-avatar>
+      <ion-label>
+        <p class="item-label-title">{{mouv.service_name |titlecase}}</p>
+        <p class="secondpara font-size-11"><ion-note>{{mouv.motif}}</ion-note></p>
+        <p class="secondpara font-size-11"><ion-note>{{ mouv.created_at | date}}</ion-note></p>
+      </ion-label>
+      <ion-chip slot="end" class="font-size-11 chipset" [color]="mouv.type==='withdraw'?'danger':''">{{mouv.type_approvement | titlecase}}</ion-chip>
+      <ion-text slot="end" class="font-size-11" [color]="mouv.type==='withdraw'?'danger':''">
+        {{mouv.quantity | number}} {{mouv.uom_symbol}}
+      </ion-text>
+    </ion-item>
+    <ion-item mode="ios" lines="none" *ngIf="mouvements.length>5" (click)="gotostockhistory()">
+      <ion-note slot="start" class="font-size-12">
+        Tout voir
+      </ion-note>
+      <ion-icon class="mediumcolor" name="chevron-forward-outline" slot="end"  size="small"></ion-icon>
+    </ion-item>
+  </ion-card>
+</ion-content>
+<ion-footer class="ion-no-border ion-no-padding">
+  <ion-item mode="ios" class="contentbody footeritem" lines="none">
+    <ion-label>
+      <h4 class="font-size-11"><ion-note>Crée le {{servicesent.service.created_at | date}} par {{servicesent.service.user_id}}</ion-note></h4>
+      <h4 class="font-size-11"><ion-note>Dernière modification {{servicesent.service.updated_at | date}} </ion-note></h4>
+    </ion-label>
+</ion-item>
+</ion-footer>
+
+
+

@@ -1,0 +1,169 @@
+<ion-app>
+  <ion-grid class="ion-no-padding">
+    <ion-row class="ion-no-padding">
+      <ion-col sizeSm="12"sizeMd="12"  sizeLg="12" class="normal-contentbody">
+        <mat-menu #menuavatar="matMenu" class="ion-no-padding">
+          <button mat-menu-item >
+              <a style="text-decoration: none;color: var(--ion-color-dark);" href="https://cerouzisha.com" target="_blank" class="font-size-11">Documentation</a>
+          </button> 
+          <button mat-menu-item >
+              <a  style="text-decoration: none;color: var(--ion-color-dark);" class="font-size-11" href="mailto:contact@cerouzisha.com?subject=Besoin d'assistance&cc=contact@cerocepa.com&body=Bonjour chère équipe CERO UZISHA. J'ai besoin de votre assistance en:">Assistance</a>
+          </button>
+          <button mat-menu-item (click)="appserv.sharedata('Cero Uzisha','Partager avec vos proches cette application de gestion de stock,facturation,dépenses,livre des caisses,clients et bien pleine de suprises.','https://cerouzisha.com')">
+              <ion-text class="font-size-11">Partager  &nbsp;&nbsp;<ion-icon name="share-social-outline"></ion-icon></ion-text>
+          </button>
+          <hr class="hr">
+          <button mat-menu-item (click)="gotouserprofil()">
+              <ion-text class="font-size-11">Mon profil</ion-text>
+          </button>
+          <button mat-menu-item (click)="showsettingspage()">
+            <ion-text class="font-size-11">Autres configurations</ion-text>
+          </button>
+          <!-- <button mat-menu-item>
+            <ion-text class="font-size-11">Mon abonnement</ion-text>
+          </button> -->
+          <hr class="hr">
+          <button mat-menu-item (click)="logout()">
+            <ion-item lines="none">
+              <ion-icon name="log-out-outline" slot="start" color="warning"></ion-icon>
+              <span class="font-size-11">Se déconnecter</span>
+            </ion-item>
+          </button>
+        </mat-menu>
+        <ion-grid class="ion-no-padding" >
+          <ion-row class="largedevicehidden normal-contentbody">
+            <ion-col size="12">
+              <ion-item lines="none" class="default-avatar-item user-bloc contentbody">
+                <ion-menu-button autoHide="false" mode="ios" (click)="openmenu()" slot="start"></ion-menu-button>
+                <!-- <ion-avatar><ion-img src="../../../assets/cero_Uzisha.png"></ion-img></ion-avatar> -->
+                <ion-avatar slot="end" class="ion-icon-width-20" [matMenuTriggerFor]="menuavatar" style="background-color:rgb(84, 218, 173) ;color: whitesmoke;font-weight: bolder;font-size: medium;border-radius: 5px;height: 25px!important;width: 25px!important;">
+                  <ion-img [src]="actualuser.avatar?appserv.imgUrl+actualuser.avatar:''" *ngIf="actualuser.avatar"></ion-img>
+                  <ion-text *ngIf="!actualuser.avatar" color="light">
+                    {{(appserv.getactualuser().user_name )| slice:0:1 | uppercase}}
+                  </ion-text>
+                </ion-avatar>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+              <ion-col  class="main-header contentbodywelcomed"  >
+                <ion-row>
+                  <ion-col class="contentbodywelcomed" style="height: 40px;" size="9">
+                    <ion-row class="contentbodywelcomed">
+                     <ion-col size="12" sizeMd="4" sizeLg="3" class="contentbodywelcomed">
+                          <ion-item class="item-contentbodywelcomed"  routerLink = "/uzisha" lines="none" (click)="appserv.actualMenu.name='Cero Uzisha'">
+                            <ion-avatar *ngIf="appserv.getactualmenu().name==='Cero Uzisha'">
+                              <ion-img src="../../../assets/cero_Uzisha.png"></ion-img>
+                            </ion-avatar>
+                            <ion-icon *ngIf="appserv.getactualmenu().name!=='Cero Uzisha'" [name]="appserv.getactualmenu().icon?appserv.getactualmenu().icon: 'chevron-back'" size="medium" color="warning" slot="start">
+                            </ion-icon>
+                            <ion-label>
+                              &nbsp;
+                              <ion-text>
+                                  {{appserv.getactualmenu().name | titlecase }}
+                              </ion-text>
+                            </ion-label>
+                            
+                          </ion-item>
+                      </ion-col>
+                      <ion-col sizeMd="8" sizeLg="9" class="smalldevicehidden">
+                          <!-- Autres Menus -->
+                      </ion-col>
+                    </ion-row>
+                  </ion-col>
+    
+                <ion-col style="opacity: 1;padding-right: 15px!important;" class="contentbodywelcome smalldevicehidden" size="3" >
+                  <ion-buttons style="margin-top: 5px;float: right;" class="contentbodywelcome">
+                      <ion-button color="dark" (click)="appserv.showsearchwelcome=!appserv.showsearchwelcome"><ion-icon name="search-circle-outline"></ion-icon></ion-button>
+                      <!-- <ion-button color="dark">
+                        <div class="notification-container">
+                          <ion-icon name="notifications-outline" class="notification-icon"></ion-icon>
+                          <span class="badge"></span>
+                        </div>
+                      </ion-button> -->
+                      <ion-button class="font-bold-600">{{appserv.getactualEse().name }}</ion-button>
+                      <ion-button [matMenuTriggerFor]="menuavatar" style="background-color:rgb(84, 218, 173) ;color: whitesmoke;font-weight: bolder;font-size: medium;border-radius: 5px;height: 25px!important;">
+                        <ion-text>{{(appserv.getactualuser().user_name)|slice:0:1|uppercase}}</ion-text>
+                      </ion-button>
+                    </ion-buttons>
+                  </ion-col>
+                </ion-row>
+              </ion-col>
+          </ion-row>
+          
+          <ion-row>
+            <ion-col size="12" class="main-content">
+              <router-outlet></router-outlet>
+              <!-- <ion-fab  vertical="bottom" horizontal="end" (click)="appserv.openchatpage()" *ngIf="!appserv.isopenchatmodal" class="chaboxicon">
+                <ion-fab-button color="warning">
+                  <ion-icon name="chatbox-ellipses-outline" color="light"></ion-icon>
+                </ion-fab-button>
+              </ion-fab> -->
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col size="12">
+              <ion-footer class="ion-no-padding">
+                <ion-row class="ion-no-margin ion-no-padding">
+                  <ion-col size="12" style="background-color: var(--ion-color-warning); height: 26px;">
+                    <ion-row>
+                      <ion-col size="2">
+                        <ion-buttons style="margin-top: -5px!important;">
+                          <ion-button mode="ios" class="ion-padding-end" color="light">
+                            <ion-note color="light" class="font-size-12">Version: {{appserv.version}}</ion-note>
+                          </ion-button>
+                        </ion-buttons>
+                      </ion-col>
+                      <ion-col size="5">
+                        <ion-buttons style="margin-top: -5px!important;float: right;">
+       
+                          <ion-button mode="ios" class="ion-padding-end" (click)="showsettingspage()" color="light">
+                            <ion-icon name="settings-outline" color="light" size="small"></ion-icon>
+                          </ion-button> 
+                          
+                          <ion-button mode="ios" class="ion-padding-end" routerLink="/uzisha/sycingdata" *ngIf="appserv.permissionFilter('syncing', 'send')" color="light">
+                            <ion-icon name="cloud-outline" color="light" size="small"></ion-icon>
+                          </ion-button>
+                          
+                          <ion-button mode="ios" class="ion-padding-end" (click)="shownotificationcenter()" color="light">
+                            <ion-icon name="notifications-outline" color="light" size="small"></ion-icon>
+                          </ion-button>
+                          
+                          <ion-button mode="ios" class="ion-padding-end" (click)="showcerouzishainfos()" color="light">
+                            <ion-icon name="information-circle-outline" color="light" size="small"></ion-icon>
+                          </ion-button>
+                        </ion-buttons>
+                      </ion-col>
+                      <ion-col size="5">
+                        <ion-buttons style="margin-top:-5px!important;float: right;">
+                          <ion-button mode="ios" color="light">
+                            <ion-icon size="small" [name]="appserv.getactualEse().status==='enabled'?'checkmark-done-outline':'close-circle-outline'"></ion-icon> &nbsp; 
+                            <ion-text class="font-size-12">Ese</ion-text>
+                          </ion-button>
+    
+                          <ion-button  mode="ios" [mat-menu-trigger-for]="menuoffandonline" color="light">
+                              <ion-icon [name]="appserv.isMyDeviceConnected()===true?'cloud-done':'cloud-upload'" size="small" color="light"></ion-icon> &nbsp;
+                              <ion-text class="font-size-12" color="light">{{appserv.isMyDeviceConnected()===true?' Connecté':' Déconnecté'}}</ion-text>
+                              <ion-icon name="chevron-down" size="small" color="light"></ion-icon>
+                              <mat-menu #menuoffandonline="matMenu" xPosition="before" yPosition="above">
+                                  <button mat-menu-item (click)="changemodeOffandOn()">
+                                    <ion-text class="font-size-12">Mode connecté</ion-text>
+                                  </button>
+                                  <button mat-menu-item (click)="changemodeOffandOn()">
+                                    <ion-text class="font-size-12">Mode déconnecté</ion-text>
+                                  </button>
+                              </mat-menu>
+                          </ion-button>
+                        </ion-buttons>
+                      </ion-col>
+                    </ion-row>
+                  </ion-col>
+                </ion-row>
+              </ion-footer>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-app>

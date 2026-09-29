@@ -1,0 +1,95 @@
+
+<ion-header class="ion-no-border">
+  <ion-toolbar class="contentbody">
+    <ion-item lines="none" class="contentbody">
+      <ion-icon slot="start" name="chevron-back-outline" size="large" color="warning" class="cursor-pointer" routerLink="/uzisha/providers" (click)="appserv.changeActualMenu({name:'Fournisseurs',icon:'people'})"></ion-icon>
+      <ion-text slot="start" class="font-size-20 font-bold-600">Situation fournisseurs</ion-text>
+      <ion-icon name="print-outline" slot="end" color="warning" (click)="printsituation()" class="cursor-pointer"></ion-icon>
+      <ion-icon name="sync-outline" slot="end" color="warning" (click)="ngOnInit()" class="cursor-pointer"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" *ngIf="showprogress" mode="ios" color="primary"></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody ion-padding" [scrollY]="true" [scrollX]="true" style="height: fit-content!important;scrollbar-width: thin;" fullscreen="true">
+  <ion-grid>
+    <ion-row>
+      <ion-col size="12">
+          <main class="dashboard">
+            <ion-row>
+              <ion-col size="12" size-lg="2.4" class="ion-padding-end ion-padding-bottom cursor-pointer" (click)="filterlist('all')">
+                <div class="stat">
+                  <h2>CHIFFRE D'AFFAIRE</h2>
+                  <p class="font-size-15">{{totalca | number}} {{appserv.getDefaultmoney().abreviation}}</p>
+                </div>
+              </ion-col> 
+              
+              <ion-col size="12" size-lg="2.4" class="ion-padding-end ion-padding-bottom cursor-pointer" (click)="filterlist('cash')">
+                <div class="stat">
+                  <h2>CASH</h2>
+                  <p class="font-size-15">{{totalcash | number}} {{appserv.getDefaultmoney().abreviation}}</p>
+                </div>
+              </ion-col>
+    
+              <ion-col size="12" size-lg="2.4" class="ion-padding-end ion-padding-bottom cursor-pointer" (click)="filterlist('debt')">
+                <div class="stat">
+                  <h2>DETTES</h2>
+                  <p class="font-size-15">{{totaldebts | number}} {{appserv.getDefaultmoney().abreviation}}</p>
+                </div>
+              </ion-col> 
+              
+              <ion-col size="12" size-lg="2.4" class="ion-padding-end ion-padding-bottom cursor-pointer" (click)="filterlist('payment')">
+                <div class="stat">
+                  <h2>PAIEMENTS</h2>
+                  <p class="font-size-15">{{totaladvances | number}} {{appserv.getDefaultmoney().abreviation}}</p>
+                </div>
+              </ion-col>
+    
+              <ion-col size="12" size-lg="2.4">
+                <div class="stat">
+                  <h2>SOLDE</h2>
+                  <p class="font-size-15">{{totalsold | number}} {{appserv.getDefaultmoney().abreviation}}</p>
+                </div>
+              </ion-col> 
+            </ion-row>   
+        </main>
+      </ion-col>
+      <ion-col size="12">
+        <ion-item lines="none" class="contentbody">
+          <ion-note slot="start" class="smalldevicehidden">Total trouvés: {{listproviders.length}} {{listproviders.length>1?'fournisseurs':'fournisseur'}}</ion-note> <ion-searchbar class="font-size-11"  mode="ios" placeholder="Recherche" [(ngModel)]="keyword" #defaultinput></ion-searchbar>
+        </ion-item>
+      </ion-col>
+      <ion-col size="12">
+        <ion-item class="contentbody default-list-item cursor-pointer" *ngFor="let provider of listproviders | filter:keyword" (click)="detailprovider(provider)" lines="full" detail="true">
+          <ion-avatar slot="start">
+              <ion-img [src]="provider.photo?appserv.imgUrl+provider.photo:''" *ngIf="provider.photo"></ion-img>
+              <ion-icon [name]="provider.type==='physique'?'person':provider.type==='moral'?'people':'person'" size="large" *ngIf="!provider.photo"></ion-icon>
+          </ion-avatar>
+          <ion-label>
+            <p class="item-label-title">
+              <ion-text>{{provider.providerName| titlecase}}</ion-text>
+            </p>
+            <p class="secondpara">
+              <ion-text class="font-bold-600 largedevicehidden">
+                TOTAL C.A: {{provider.totalca | number}} {{appserv.getDefaultmoney().abreviation}}
+              </ion-text>
+              <ion-text class="font-bold-600">
+                CASH: {{provider.cash | number}} {{appserv.getDefaultmoney().abreviation}}
+              </ion-text> <br>
+              <ion-text class="font-bold-600">
+                DETTES: {{provider.debts | number}} {{appserv.getDefaultmoney().abreviation}}
+              </ion-text> <br>
+              <ion-text class="font-bold-600">
+                PAIEMENTS: {{provider.advances | number}} {{appserv.getDefaultmoney().abreviation}}
+              </ion-text> <br>
+              <ion-text class="font-bold-600">
+                SOLDE: {{provider.sold | number}} {{appserv.getDefaultmoney().abreviation}}
+              </ion-text>
+            </p>
+          </ion-label>
+          <ion-note slot="end" class="font-size-13 smalldevicehidden" style="margin-top: 35px!important;">TOTAL C.A: {{provider.totalca | number}} {{appserv.getDefaultmoney().abreviation}}</ion-note>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>
+

@@ -1,0 +1,103 @@
+
+<ion-menu menuId="first-menu" contentId="main-content">
+  <ion-content>
+    <div class="menu-header-bg"></div>
+    <div class="header-content cursor-pointer" routerLink="/uzisha">
+      <img src="../assets/cero_Uzisha.png" alt="Avatar" class="avatar">
+      <ion-label>
+        <h2> Vous êtes</h2>
+        <p>    
+          <ion-chip lines="none" class="user-bloc" color="primary" *ngIf="appserv.isMyDeviceConnected()===true" slot="end">
+            <ion-icon name="cloud-done" size="small"></ion-icon>
+            <ion-text class="font-size-11 font-bold-600" color="light">en ligne</ion-text>
+        </ion-chip> 
+        <ion-chip lines="none" class="user-bloc" color="primary" *ngIf="appserv.isMyDeviceConnected()===false" slot="end">
+          <ion-icon name="cloud-upload" size="small"></ion-icon>
+          <ion-text class="font-size-11 font-bold-600" color="light">hors ligne</ion-text>
+        </ion-chip></p>
+      </ion-label>
+    </div>
+
+    <div class="action-button" (click)="gotoOthersmenu()">
+      <ion-button mode="ios" shape="round"size="small" color="warning">
+        <ion-icon slot="start" name="add"></ion-icon> Autres
+      </ion-button>
+    </div>
+    
+    <div class="action-button" (click)="ionViewDidEnter()" *ngIf="results.length<0">
+      <ion-button mode="ios" shape="round"size="small" color="warning">
+        <ion-icon slot="start" name="eye"></ion-icon> Afficher le menu
+      </ion-button>
+    </div>
+
+    <ion-list class="menu-items" lines="none">
+      <ion-item lines="none" (click)="presenteFencePage()" *ngIf="appserv.permissionFilter('clôtures', 'add')" class="cursor-pointer font-bold-600 font-size-16">
+        <ion-icon name="power" size="small" color="warning"></ion-icon> Clôturer
+      </ion-item>
+
+      <div *ngFor="let item of results">
+        <ion-item *ngIf="appserv.permissionFilter(item.name, 'view') && item.name!=='POS'"  [routerLink]="item.router">
+          <ion-img [src]="item.imgSrc" *ngIf="item.imgSrc"></ion-img>
+          <ion-icon [name]="item.icon" size="small" *ngIf="!item.imgSrc" color="warning"></ion-icon>
+          <ion-text class="font-bold-600 font-size-16">{{item.name | titlecase}}</ion-text>
+        </ion-item>
+      </div>
+    </ion-list>
+    <hr class="hr">
+    <ion-list class="menu-items" lines="none">
+      <ion-item lines="none" (click)="showsettingspage()" detail="true">
+        <ion-icon name="settings-outline" color="warning" size="small" slot="start"></ion-icon>
+        <ion-text class="font-bold-600 font-size-16">Configurations</ion-text>
+      </ion-item>
+      <ion-item lines="none"  (click)="shownotificationcenter()" detail="true">
+        <ion-icon name="notifications-outline" color="warning" size="small" slot="start"></ion-icon>
+        <ion-text class="font-bold-600 font-size-16">Notifications</ion-text>
+      </ion-item> 
+      <ion-item lines="none"  (click)="showcerouzishainfos()" detail="true">
+        <ion-icon name="information-circle-outline" color="warning" size="small" slot="start"></ion-icon>
+        <ion-text class="font-bold-600 font-size-16">A propos</ion-text>
+      </ion-item>
+    </ion-list>
+      
+    <ion-item  lines="none" color="warning" *ngIf="appserv.actualEse.status==='disabled'" class="cursor-pointer bd-radius-20 ion-margin-start">
+      <ion-text slot="start" class="font-size-11" color="dark"> Mode essaie</ion-text>
+      <ion-icon name="chevron-forward" size="small"></ion-icon>
+    </ion-item>
+    <ion-item  lines="none" color="success" *ngIf="appserv.actualEse.status==='enabled'" class="cursor-pointer bd-radius-20 ion-margin-bottom ion-margin-start ion-margin-end">
+      <ion-text slot="start" class="font-size-16" color="dark">Activée</ion-text>
+      <ion-icon name="checkmark" size="small" slot="end"></ion-icon>
+    </ion-item>
+  </ion-content>
+</ion-menu>
+<ion-app id="main-content">
+    <ion-router-outlet></ion-router-outlet>
+    <div class="license-blocker" *ngIf="licenseState?.blocked">
+  <div class="license-card">
+    <div class="license-icon">
+      <ion-icon name="lock-closed-outline"></ion-icon>
+    </div>
+
+    <h2>Application bloquée</h2>
+
+    <p>
+      {{ licenseState?.message || 'Votre licence est invalide ou expirée.' }}
+    </p>
+
+    <small *ngIf="licenseState?.code">
+      Code : {{ licenseState.code }}
+    </small>
+
+    <ion-button color="warning" shape="round" (click)="goToLicenseSettings()">
+      Gérer la licence
+    </ion-button>
+  </div>
+</div>
+<!-- <ion-button
+  *ngIf="canInstall"
+  expand="block"
+  color="warning"
+  (click)="installApp()">
+  Installer l’application
+</ion-button> -->
+</ion-app>
+

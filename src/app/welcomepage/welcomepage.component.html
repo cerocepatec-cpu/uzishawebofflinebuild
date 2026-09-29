@@ -1,0 +1,86 @@
+<ion-content class="welcome-content" fullscreen="true">
+  <div class="welcome-bg"></div>
+  <app-system-alert-strip
+    [alerts]="systemAlerts"
+    (alertClick)="handleSystemAlertClick($any($event))"
+    (alertDismiss)="dismissSystemAlert($any($event))"
+  ></app-system-alert-strip>
+  <ion-grid class="welcome-grid">
+    <ion-row>
+      <ion-col size="12" class="welcome-header">
+        <div>
+          <p class="welcome-eyebrow">CERO UZISHA</p>
+          <h1>Bienvenue</h1>
+          <p class="welcome-subtitle">Choisissez une action pour continuer</p>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <ion-row *ngIf="appserv.showsearchwelcome">
+      <ion-col size="12" sizeLg="8" offsetLg="2">
+        <div class="search-wrapper">
+          <ion-searchbar
+            mode="ios"
+            placeholder="Rechercher un menu..."
+            #defaultinput
+            [(ngModel)]="search"
+          >
+          </ion-searchbar>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col size="12" sizeLg="8" offsetLg="2">
+        <div class="menu-section">
+          <div class="menu-grid">
+            <button
+              type="button"
+              *ngFor="let item of results | filter : search"
+              class="menu-card"
+              [routerLink]="item.router"
+              (click)="changeActualMenu(item)"
+            >
+              <div class="menu-icon-box">
+                <ion-img [src]="item.imgSrc" *ngIf="item.imgSrc"></ion-img>
+                <ion-icon [name]="item.icon" *ngIf="!item.imgSrc"></ion-icon>
+              </div>
+
+              <span>{{ item.name | titlecase }}</span>
+            </button>
+
+            <button
+              type="button"
+              *ngFor="let sub of submenu | filter : search"
+              class="menu-card"
+              [routerLink]="sub.router"
+              (click)="changeActualMenu(sub)"
+            >
+              <div class="menu-icon-box">
+                <ion-icon [name]="sub.icon"></ion-icon>
+              </div>
+
+              <span>{{ sub.name | titlecase }}</span>
+            </button>
+
+            <button
+              *ngIf="
+                appserv.permissionFilter('Rapports', 'profits') ||
+                appserv.actualUser.user_type === 'super_admin'
+              "
+              type="button"
+              class="menu-card"
+              (click)="gotoprofitpage()"
+            >
+              <div class="menu-icon-box">
+                <ion-icon name="happy-outline"></ion-icon>
+              </div>
+
+              <span>Intérêts</span>
+            </button>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

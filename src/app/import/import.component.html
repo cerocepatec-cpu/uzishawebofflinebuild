@@ -1,0 +1,142 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="contentbody">
+    <ion-item class="contentbody" lines="none">
+      <ion-icon name="chevron-back" color="primary" size="large" (click)="appserv.closemodal()"></ion-icon>
+      <ion-text>{{criteria==='providers'?'Importation fournisseurs':criteria==='customer'?'Importation Fichier Clients':criteria==='accounts'?'Importation Fichier Comptes':criteria==='users'?'Imporation agents':'Importation Fichier Produits'}}</ion-text>
+      <ion-icon name="download-outline" (click)="importingModel()" slot="end" color="success"></ion-icon>
+    </ion-item>
+  </ion-toolbar>
+  <ion-progress-bar type="indeterminate" mode="ios" *ngIf="showprogress" ></ion-progress-bar>
+</ion-header>
+<ion-content class="contentbody">
+  <ion-card mode="ios" color="warning" class="bd-radius-20 ion-padding">
+      <ion-text class="font-size-12">Nous acceptons seulement les formats csv. Cliquer sur le bouton de téléchargement au dessus à droite pour télécharger le model du fichier à importer.</ion-text>
+  </ion-card>
+
+  <ion-card mode="ios" class="ion-padding bd-radius-20" *ngIf="showinputfile">
+    <input type="file" (change)="fileadding($event)" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" label="Charger fichier">
+  </ion-card>
+   
+  <ion-searchbar class="font-size-11"  mode="ios" placeholder="Recherche" [(ngModel)]="keyword" *ngIf="!showinputfile"></ion-searchbar>
+  
+  <ion-item lines="none" class="contentbody" *ngIf="result.length>0">
+    <ion-text slot="start" color="primary" class="font-size-14">Résultat ({{result.length}})</ion-text>
+    <ion-icon name="grid" slot="end" color="primary" size="small" (click)="showcheckbox=!showcheckbox"></ion-icon>
+    <ion-text slot="end" color="primary" class="font-size-14" (click)="sendingdata()"> <ion-icon name="cloud-upload-outline" size="large"></ion-icon> Importer</ion-text>
+  </ion-item>
+  <mat-menu #importation="matMenu">
+    <button mat-menu-item (click)="sendresult()"><ion-text class="font-size-11">Envoyer sur le serveur</ion-text></button>
+    <button mat-menu-item (click)="saveoffline()"><ion-text class="font-size-11">Enregistrer en local</ion-text></button>
+  </mat-menu>
+  <hr class="hr">
+  <ng-container *ngIf="criteria==='users'">
+    <ion-item class="contentbody default-list-item" *ngFor="let customer of result | filter:keyword;let i=index;" lines="inset" detail="true">
+      <ion-checkbox slot="start" *ngIf="showcheckbox" mode="ios" size="small"></ion-checkbox>
+      <ion-badge slot="start" *ngIf="!showcheckbox">{{i+1}}</ion-badge>
+      <ion-label>
+        <p class="item-label-title">
+          <ion-text>{{customer.fullname| titlecase}}</ion-text>
+        </p>
+         <p class="secondpara">
+          <ion-text *ngIf="customer.mail" >
+            <span class="font-bold-600">Email:</span>{{customer.email}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.phone">
+            <span class="font-bold-600">Phone:</span>{{customer.phone}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.adress" >
+            <span class="font-bold-600">UUID:</span>{{customer.uuid}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.sex" >
+            <span class="font-bold-600">Sexe:</span>{{customer.sex}}
+          </ion-text>
+        </p> 
+        <p class="secondpara">
+          <ion-text>
+            <span class="font-bold-600">Solde CDF:</span>{{customer.soldecdf | number}}
+          </ion-text>
+        </p> <p class="secondpara">
+          <ion-text>
+            <span class="font-bold-600">Solde USD:</span>{{customer.soldeusd | number}}
+          </ion-text>
+        </p>
+      </ion-label>
+    </ion-item>
+  </ng-container>
+  <ng-container *ngIf="criteria==='customer' || criteria==='providers' ">
+    <ion-item class="contentbody default-list-item" *ngFor="let customer of result | filter:keyword" lines="inset" detail="true">
+      <ion-checkbox slot="start" *ngIf="showcheckbox" mode="ios" size="small"></ion-checkbox>
+      <ion-label>
+        <p class="item-label-title">
+          <ion-text>{{customer.names| titlecase}}</ion-text>
+        </p>
+         <p class="secondpara">
+          <ion-text *ngIf="customer.mail" >
+            <span class="font-bold-600">Email:</span>{{customer.mail}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.phone" >
+            <span class="font-bold-600">Phone:</span>{{customer.phone}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.adress" >
+            <span class="font-bold-600">Adresse:</span>{{customer.mail}}
+          </ion-text>
+        </p>
+        <p class="secondpara">
+          <ion-text *ngIf="customer.sex" >
+            <span class="font-bold-600">Sexe:</span>{{customer.sex}}
+          </ion-text>
+        </p>
+      </ion-label>
+    </ion-item>
+  </ng-container> 
+  
+  <ng-container *ngIf="criteria==='articles'">
+    <ion-item class="contentbody default-list-item" *ngFor="let article of result  |filter:keyword" (click)="articlemenu(article)" lines="inset">
+      <ion-checkbox slot="start" *ngIf="showcheckbox" mode="ios" size="small" aria-label="product"></ion-checkbox>
+      <ion-avatar slot="start">
+        <ion-text>{{article.name | slice:0:2}}</ion-text>
+      </ion-avatar>
+      <ion-label>
+        <p class="item-label-title">
+          <ion-text>{{article.name | titlecase}}</ion-text> 
+        </p>
+        <p class="secondpara">
+          <span class="reqtotalprinted font-size-11">Prix: {{article.prix_detail | number}} | {{article.prix_gros | number}} | {{article.prix_casse | number}}</span>
+        </p> 
+      </ion-label>
+      <ion-text class="font-size-13" *ngIf="article.type===1" >Qté. {{article.available_qte| number}} {{article.uom_symbol}}</ion-text>
+      <ion-icon name="trash-bin-outline" color="danger" slot="end" (click)="removefromlist(article)"></ion-icon>
+    </ion-item>
+  </ng-container>
+  
+  <ng-container *ngIf="criteria==='accounts'">
+    <ion-item class="contentbody default-list-item" *ngFor="let account of result  |filter:keyword" lines="inset">
+      <ion-avatar slot="start">
+        <ion-text>{{account.name | slice:0:2}}</ion-text>
+      </ion-avatar>
+      <ion-label>
+        <p class="item-label-title">
+          <ion-text>{{account.description | titlecase}}</ion-text> 
+        </p>
+      </ion-label>
+      <ion-chip class="font-size-13">{{account.type | titlecase}}</ion-chip>
+      <ion-icon name="trash-bin-outline" color="danger" slot="end" (click)="removeAccountFromList(account)"></ion-icon>
+    </ion-item>
+  </ng-container>
+  
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end" (click)="restelist()" *ngIf="!showinputfile" >
+    <ion-fab-button color="secondary">
+      <ion-icon name="document-attach"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

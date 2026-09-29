@@ -1,0 +1,147 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "~@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "~@ionic/angular/css/normalize.css";
+@import "~@ionic/angular/css/structure.css";
+@import "~@ionic/angular/css/typography.css";
+@import '~@ionic/angular/css/display.css';
+
+/* Optional CSS utils that can be commented out */
+@import "~@ionic/angular/css/padding.css";
+@import "~@ionic/angular/css/float-elements.css";
+@import "~@ionic/angular/css/text-alignment.css";
+@import "~@ionic/angular/css/text-transformation.css";
+@import "~@ionic/angular/css/flex-utils.css";
+@import "~@angular/material/prebuilt-themes/indigo-pink.css";
+// @import "swiper/css/bundle";
+
+
+
+/* =========================================
+   GLOBAL SCROLL FIX (IONIC + ANGULAR)
+========================================= */
+
+/* Fix principal Ionic scroll */
+ion-content {
+  --overflow: auto;
+  --padding-bottom: 80px;
+}
+
+ion-content::part(scroll) {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 100px;
+}
+
+/* Empêche les blocages de scroll */
+html, body {
+  height: 100%;
+  overflow-x: hidden;
+}
+
+/* Eviter les containers bloqués */
+.page,
+.page-content,
+.content-wrapper,
+.main-content {
+  min-height: 100%;
+  height: auto;
+}
+
+/* Fix grid / layout */
+ion-grid, ion-row, ion-col {
+  min-height: 0;
+}
+
+/* Fix pour cards longues */
+ion-card, .card {
+  overflow: visible;
+}
+
+/* Empêche les scroll bloqués par erreur */
+.no-scroll {
+  overflow: visible !important;
+}
+
+/* Scroll horizontal (table / chips / filters) */
+.scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Scroll vertical forcé si besoin */
+.scroll-y {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Fix mobile petits écrans */
+@media (max-width: 768px) {
+  ion-content {
+    --padding-bottom: 120px;
+  }
+
+  ion-content::part(scroll) {
+    padding-bottom: 140px;
+  }
+
+  body {
+    overflow-y: auto;
+  }
+}
+
+/* Fix pour modals / popups */
+// ion-modal {
+//   --height: auto;
+// }
+
+// ion-modal::part(content) {
+//   overflow-y: auto;
+// }
+
+/* Fix pour listes longues */
+.list-container {
+  padding-bottom: 120px;
+}
+
+/* Empêche blocage avec flex */
+.flex-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Scroll pour tables longues */
+.table-container {
+  overflow-x: auto;
+  overflow-y: auto;
+  max-width: 100%;
+}
+
+/* Empêche scroll coupé par des height fixes */
+[class*="vh"] {
+  height: auto !important;
+}
+
+/* Fix spécifique Ionic safe area */
+ion-content {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+ion-content::part(scroll) {
+  scroll-behavior: smooth;
+}

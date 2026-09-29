@@ -1,0 +1,3 @@
+getdata(){
+    aw
+}

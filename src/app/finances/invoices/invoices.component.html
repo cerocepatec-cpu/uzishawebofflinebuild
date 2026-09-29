@@ -1,0 +1,347 @@
+<ion-header class="ion-no-border invoices-header">
+  <ion-toolbar>
+    <div class="topbar">
+      <div class="left">
+        <ion-icon
+          name="chevron-back-outline"
+          class="back-icon"
+          *ngIf="ismodal"
+          (click)="appserv.closemodal()"
+        >
+        </ion-icon>
+
+        <div>
+          <h1>Factures</h1>
+          <p>{{ pagination.total || 0 }} facture(s) trouvée(s)</p>
+        </div>
+      </div>
+
+      <div class="right">
+        <ion-button fill="clear" size="small" (click)="deletefilter()">
+          <ion-icon name="refresh-outline"></ion-icon>
+        </ion-button>
+
+        <ion-button fill="clear" size="small" [matMenuTriggerFor]="menuexport">
+          <ion-icon name="download-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <mat-menu #menuexport="matMenu">
+      <button mat-menu-item>
+        <ion-text class="font-size-12">Exporter en Excel</ion-text>
+      </button>
+      <button mat-menu-item>
+        <ion-text class="font-size-12">Exporter en PDF</ion-text>
+      </button>
+    </mat-menu>
+  </ion-toolbar>
+
+  <ion-progress-bar type="indeterminate" mode="ios" *ngIf="showprogress">
+  </ion-progress-bar>
+</ion-header>
+
+<ion-content class="invoices-page" [fullscreen]="true">
+  <section class="hero-glass">
+    <div>
+      <p class="eyebrow">CERO UZISHA</p>
+      <h2>Présentation des factures</h2>
+      <p class="subtitle">
+        Recherche API, pagination, cumuls et sous-totaux par type de facture.
+      </p>
+    </div>
+
+    <ion-chip color="warning" (click)="periodfilter()">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <ion-label>{{ from }} — {{ to }}</ion-label>
+    </ion-chip>
+  </section>
+
+  <section class="filters-glass">
+    <ion-searchbar
+      #defaultinput
+      mode="ios"
+      placeholder="Rechercher par client, OP.ID, statut..."
+      [value]="keyword"
+      (ionInput)="onSearchChange($event)"
+    >
+    </ion-searchbar>
+
+    <div class="chips-row">
+      <ion-chip
+        *ngFor="let p of periods"
+        [class.active-chip]="selectedPeriod === p.key"
+        (click)="applyPeriod(p.key)"
+      >
+        <ion-label>{{ p.label }}</ion-label>
+      </ion-chip>
+    </div>
+
+    <div class="chips-row">
+      <ion-chip
+        *ngFor="let t of types"
+        [class.active-chip]="selectedType === t.key"
+        (click)="filterbytype(t.key)"
+      >
+        <ion-label>{{ t.label }}</ion-label>
+      </ion-chip>
+
+      <ion-chip (click)="userpicker()">
+        <ion-icon name="person-outline"></ion-icon>
+        <ion-label>Faites par</ion-label>
+      </ion-chip>
+
+      <ion-chip (click)="customerpicker()">
+        <ion-icon name="people-outline"></ion-icon>
+        <ion-label>Client</ion-label>
+      </ion-chip>
+
+      <ion-chip (click)="anonymascustomer()">
+        <ion-icon name="person-remove-outline"></ion-icon>
+        <ion-label>Sans client</ion-label>
+      </ion-chip>
+    </div>
+  </section>
+
+  <section class="summary-grid">
+    <div class="summary-card primary">
+      <span>Total valide</span>
+      <strong>
+        {{ summary.total_valid_amount | number }}
+        {{ appserv.getDefaultmoney().abreviation }}
+      </strong>
+      <small>{{ summary.total_invoices }} facture(s)</small>
+    </div>
+
+    <div class="summary-card">
+      <span>Cash</span>
+      <strong>
+        {{ summary.total_cash_amount | number }}
+        {{ appserv.getDefaultmoney().abreviation }}
+      </strong>
+      <small>{{ summary.total_cash_count }} facture(s)</small>
+    </div>
+
+    <div class="summary-card">
+      <span>Crédit</span>
+      <strong>
+        {{ summary.total_credit_amount | number }}
+        {{ appserv.getDefaultmoney().abreviation }}
+      </strong>
+      <small>{{ summary.total_credit_count }} facture(s)</small>
+    </div>
+
+    <div class="summary-card danger">
+      <span>Supprimées</span>
+      <strong>
+        {{ summary.total_cancelled_amount | number }}
+        {{ appserv.getDefaultmoney().abreviation }}
+      </strong>
+      <small>{{ summary.total_cancelled }} facture(s)</small>
+    </div>
+
+         <div
+          class="summary-card warning"
+          [class.has-withdraw]="(summary.invoices_with_withdraw || 0) > 0"
+        >
+          <span>À retirer</span>
+
+          <strong>
+            {{ summary.invoices_with_withdraw || 0 }}
+          </strong>
+
+          <small> facture(s) avec articles à retirer </small>
+        </div>
+  </section>
+
+  <section class="invoice-list-glass">
+    <div class="list-header">
+      <div>
+        <h3>Liste des factures</h3>
+        <p>
+          Page {{ pagination.current_page || 1 }} /
+          {{ pagination.last_page || 1 }}
+        </p>
+      </div>
+
+      <ion-button
+        fill="clear"
+        size="small"
+        class="select-btn"
+        mode="ios"
+        (click)="showcheckbox = !showcheckbox; listselectedinvoices = []"
+      >
+        {{ showcheckbox ? "Terminer" : "Sélectionner" }}
+      </ion-button>
+    </div>
+
+    <!-- EMPTY -->
+    <div class="empty-state" *ngIf="listinvoices.length === 0 && !showprogress">
+      <ion-icon name="receipt-outline"></ion-icon>
+
+      <h3>Aucune facture disponible</h3>
+
+      <p>Changez les filtres ou la période de recherche.</p>
+    </div>
+
+    <!-- LIST -->
+    <div
+      class="invoice-card"
+      *ngFor="let invoice of listinvoices"
+      (click)="menuinvoice(invoice)"
+    >
+      <!-- LEFT -->
+      <div class="invoice-left">
+        <ion-checkbox *ngIf="showcheckbox" mode="ios" size="small">
+        </ion-checkbox>
+
+        <!-- ICON -->
+        <div
+          class="invoice-icon"
+          [ngClass]="{
+            'cash-icon':
+              invoice.invoice.type_facture === 'cash' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'credit-icon':
+              invoice.invoice.type_facture === 'credit' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'proforma-icon':
+              invoice.invoice.type_facture === 'proforma' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'cancelled-icon': invoice.invoice.status === 'cancelled'
+          }"
+        >
+          <ion-icon
+            [name]="
+              invoice.invoice.status === 'cancelled'
+                ? 'trash-outline'
+                : 'receipt-outline'
+            "
+          >
+          </ion-icon>
+        </div>
+
+        <!-- INFOS -->
+        <div class="invoice-info">
+          <h4>
+            {{
+              invoice.invoice.customer_name
+                ? invoice.invoice.customer_name
+                : invoice.invoice.uuid
+            }}
+          </h4>
+
+          <p *ngIf="invoice.invoice.customer_name">
+            OP.ID : {{ invoice.invoice.uuid }}
+          </p>
+
+          <!-- TAGS -->
+          <div class="invoice-tags">
+            <!-- TYPE -->
+            <span
+              class="type-badge"
+              [ngClass]="{
+                'cash-badge':
+                  invoice.invoice.type_facture === 'cash' &&
+                  invoice.invoice.status !== 'cancelled',
+
+                'credit-badge':
+                  invoice.invoice.type_facture === 'credit' &&
+                  invoice.invoice.status !== 'cancelled',
+
+                'proforma-badge':
+                  invoice.invoice.type_facture === 'proforma' &&
+                  invoice.invoice.status !== 'cancelled',
+
+                'cancelled-badge': invoice.invoice.status === 'cancelled'
+              }"
+            >
+              {{
+                invoice.invoice.status === "cancelled"
+                  ? "Supprimée"
+                  : invoice.invoice.type_facture === "credit"
+                  ? "Crédit"
+                  : invoice.invoice.type_facture === "proforma"
+                  ? "Proforma"
+                  : "Cash"
+              }}
+            </span>
+ <span
+    class="withdraw-badge"
+    *ngIf="hasWithdrawDetails(invoice)">
+    <ion-icon name="warning-outline"></ion-icon>
+    À retirer : {{ getWithdrawTotal(invoice) }}
+  </span>
+            <!-- DATE -->
+            <span class="date-badge">
+              {{ invoice.invoice.date_operation | date : "dd/MM/yyyy HH:mm" }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="invoice-right">
+        <div
+          class="invoice-amount"
+          [ngClass]="{
+            'cash-amount':
+              invoice.invoice.type_facture === 'cash' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'credit-amount':
+              invoice.invoice.type_facture === 'credit' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'proforma-amount':
+              invoice.invoice.type_facture === 'proforma' &&
+              invoice.invoice.status !== 'cancelled',
+
+            'cancelled-amount': invoice.invoice.status === 'cancelled'
+          }"
+        >
+          <strong>
+            {{
+              (invoice.invoice.netToPay
+                ? invoice.invoice.netToPay
+                : invoice.invoice.total
+              ) | number
+            }}
+
+            {{ invoice.invoice.abreviation }}
+          </strong>
+        </div>
+
+        <ion-icon name="chevron-forward-outline" class="arrow-icon"> </ion-icon>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGINATION -->
+  <ion-infinite-scroll
+    threshold="120px"
+    (ionInfinite)="loadMore($event)"
+    [disabled]="!pagination.has_more_pages"
+  >
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Chargement des factures..."
+    >
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+  <ion-infinite-scroll
+    threshold="120px"
+    (ionInfinite)="loadMore($event)"
+    [disabled]="!pagination.has_more_pages"
+  >
+    <ion-infinite-scroll-content
+      loadingSpinner="bubbles"
+      loadingText="Chargement des factures..."
+    >
+    </ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+</ion-content>

@@ -1,0 +1,76 @@
+<ion-content class="login-content" fullscreen="true">
+  <ion-progress-bar
+    type="indeterminate"
+    mode="ios"
+    *ngIf="showprogress">
+  </ion-progress-bar>
+
+  <div class="login-bg"></div>
+
+  <ion-grid class="login-grid">
+    <ion-row class="login-row">
+      <ion-col size="12" sizeMd="6" sizeLg="4" sizeXl="3">
+        <div class="login-card">
+
+          <div class="logo-box" (click)="gotosetlocalapi && gotosetlocalapi()">
+            <ion-img src="../../assets/ceronewlogo.jpg"></ion-img>
+          </div>
+
+          <div class="login-header">
+            <p>CERO UZISHA</p>
+            <h1>Bienvenue</h1>
+            <span>Connectez-vous pour continuer</span>
+          </div>
+
+          <form [formGroup]="credentials" class="login-form">
+
+            <ion-item lines="none" class="login-input">
+              <ion-icon name="person-outline" slot="start"></ion-icon>
+              <ion-input
+                type="text"
+                placeholder="Nom utilisateur"
+                formControlName="user_name"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                (keyup)="loginchecker($event)"
+                #username>
+              </ion-input>
+            </ion-item>
+
+            <ion-item lines="none" class="login-input">
+              <ion-icon name="key-outline" slot="start"></ion-icon>
+              <ion-input
+                type="password"
+                placeholder="Mot de passe"
+                formControlName="user_password"
+                autocomplete="off"
+                (keyup)="loginchecker($event)">
+              </ion-input>
+            </ion-item>
+
+          </form>
+
+          <button
+            type="button"
+            class="login-btn"
+            [disabled]="!credentials.valid || showprogress"
+            (click)="login()">
+
+            <ion-icon name="log-in-outline" *ngIf="!showprogress"></ion-icon>
+            <ion-spinner name="crescent" *ngIf="showprogress"></ion-spinner>
+
+            <span *ngIf="!showprogress">Connexion</span>
+            <span *ngIf="showprogress">Connexion en cours...</span>
+          </button>
+
+          <div class="login-footer">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+            <span>Accès sécurisé</span>
+          </div>
+
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

@@ -1,0 +1,267 @@
+<ion-content class="stock-page">
+  <ion-refresher slot="fixed" (ionRefresh)="loadAlerts($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="stock-shell">
+    <div class="hero-card">
+      <div class="hero-top">
+        <button class="back-btn" (click)="goBack()">
+          <ion-icon name="arrow-back-outline"></ion-icon>
+        </button>
+
+        <div>
+          <p class="eyebrow">CERO UZISHA</p>
+          <h1>Alertes stock</h1>
+          <p class="subtitle">
+            Suivi des ruptures, seuils critiques et expirations par dépôt.
+          </p>
+        </div>
+      </div>
+
+      <div class="total-alert">
+        <div>
+          <span>Total alertes</span>
+          <strong>{{ summary.total_alerts || 0 }}</strong>
+        </div>
+        <ion-icon name="notifications-outline"></ion-icon>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div
+        class="summary-card danger"
+        [class.active]="activeTab === 'out_of_stock'"
+        (click)="selectTab('out_of_stock')"
+      >
+        <ion-icon name="close-circle-outline"></ion-icon>
+        <span>Stocks finis</span>
+        <strong>{{ summary.out_of_stock || 0 }}</strong>
+      </div>
+
+      <div
+        class="summary-card warning"
+        [class.active]="activeTab === 'low_stock'"
+        (click)="selectTab('low_stock')"
+      >
+        <ion-icon name="warning-outline"></ion-icon>
+        <span>Stock alerte</span>
+        <strong>{{ summary.low_stock || 0 }}</strong>
+      </div>
+
+      <div
+        class="summary-card safe"
+        [class.active]="activeTab === 'security_stock'"
+        (click)="selectTab('security_stock')"
+      >
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        <span>Stock sécurité</span>
+        <strong>{{ summary.security_stock || 0 }}</strong>
+      </div>
+
+      <div
+        class="summary-card expired"
+        [class.active]="activeTab === 'expired'"
+        (click)="selectTab('expired')"
+      >
+        <ion-icon name="calendar-clear-outline"></ion-icon>
+        <span>Expirés</span>
+        <strong>{{ summary.expired || 0 }}</strong>
+      </div>
+
+      <div
+        class="summary-card time"
+        [class.active]="activeTab === 'near_expiration'"
+        (click)="selectTab('near_expiration')"
+      >
+        <ion-icon name="time-outline"></ion-icon>
+        <span>Bientôt expirés</span>
+        <strong>{{ summary.near_expiration || 0 }}</strong>
+      </div>
+    </div>
+
+    <div class="deposits-scroll">
+  <button
+    class="deposit-pill"
+    [class.active]="selectedDepositId === null"
+    (click)="selectDeposit(null)"
+  >
+    <ion-icon name="business-outline"></ion-icon>
+    <span>Tous les dépôts</span>
+    <b>{{ getActiveDepositCount(null) }}</b>
+  </button>
+
+  <button
+    *ngFor="let deposit of deposits"
+    class="deposit-pill"
+    [class.active]="selectedDepositId === deposit.id"
+    (click)="selectDeposit(deposit.id)"
+  >
+    <ion-icon name="storefront-outline"></ion-icon>
+    <span>{{ deposit.name | titlecase }}</span>
+    <b>{{ getActiveDepositCount(deposit) }}</b>
+  </button>
+</div>
+
+    <div class="details-card">
+      <div class="section-title">
+        <div>
+          <h2>Détails</h2>
+          <p *ngIf="activeTab === 'out_of_stock'">
+            Articles dont le stock est terminé.
+          </p>
+          <p *ngIf="activeTab === 'low_stock'">
+            Articles proches du seuil d’alerte.
+          </p>
+          <p *ngIf="activeTab === 'security_stock'">
+            Articles sous le stock de sécurité.
+          </p>
+          <p *ngIf="activeTab === 'expired'">Lots déjà expirés.</p>
+          <p *ngIf="activeTab === 'near_expiration'">
+            Lots proches de l’expiration.
+          </p>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <ion-icon name="search-outline"></ion-icon>
+
+        <ion-input
+          placeholder="Rechercher par nom, code-barres, code manuel, dépôt..."
+          [value]="searchTerm"
+          (ionInput)="onSearchChange($event)"
+          clearInput="true"
+        ></ion-input>
+      </div>
+      <div class="loading-box" *ngIf="loading">
+        <ion-spinner name="crescent"></ion-spinner>
+        <span>Chargement des alertes...</span>
+      </div>
+
+      <div class="empty-box" *ngIf="!loading && currentItems.length === 0">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <h3>Aucune alerte ici</h3>
+        <p>Cette catégorie ne contient aucune alerte pour le moment.</p>
+      </div>
+
+      <div class="desktop-table" *ngIf="!loading && currentItems.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Article</th>
+              <th>Dépôt</th>
+              <th>Code</th>
+              <th>Stock</th>
+              <th>Seuil</th>
+              <th>Sécurité</th>
+              <th>Expiration</th>
+              <th>Reste lot</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of currentItems">
+              <td>{{ item.service_name | titlecase}}</td>
+              <td>{{ item.deposit_name || '-' | titlecase}}</td>
+              <td>{{ item.codebar || item.code_manuel || '-' }}</td>
+              <td>
+                {{ item.available_qte !== undefined ?
+                formatQte(item.available_qte) : '-' }}
+              </td>
+              <td>
+                {{ item.alert_quantity !== undefined ?
+                formatQte(item.alert_quantity) : '-' }}
+              </td>
+              <td>
+                {{ item.security_quantity !== undefined ?
+                formatQte(item.security_quantity) : '-' }}
+              </td>
+              <td>
+                {{ item.expiration_date ? (item.expiration_date |
+                date:'dd/MM/yyyy') : '-' }}
+              </td>
+              <td>
+                {{ item.remaining_quantity !== undefined ?
+                formatQte(item.remaining_quantity) : '-' }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div
+        class="alert-list mobile-cards"
+        *ngIf="!loading && currentItems.length > 0"
+      >
+        <div class="alert-item" *ngFor="let item of currentItems">
+          <div class="item-main">
+            <div class="avatar">
+              <ion-icon name="cube-outline"></ion-icon>
+            </div>
+
+            <div class="item-info">
+              <h3>{{ item.service_name }}</h3>
+
+              <p>
+                Dépôt :
+                <strong>{{ item.deposit_name || 'Non précisé' }}</strong>
+              </p>
+
+              <p *ngIf="item.codebar || item.code_manuel">
+                Code :
+                <strong>{{ item.codebar || item.code_manuel }}</strong>
+              </p>
+
+              <p *ngIf="item.expiration_date">
+                Expiration :
+                <strong>{{ item.expiration_date | date: 'dd/MM/yyyy' }}</strong>
+              </p>
+            </div>
+          </div>
+
+          <div class="item-stats">
+            <span *ngIf="item.available_qte !== undefined">
+              Stock actuel
+              <strong>{{ formatQte(item.available_qte) }}</strong>
+            </span>
+
+            <span *ngIf="item.alert_quantity !== undefined">
+              Seuil alerte
+              <strong>{{ formatQte(item.alert_quantity) }}</strong>
+            </span>
+
+            <span *ngIf="item.security_quantity !== undefined">
+              Sécurité
+              <strong>{{ formatQte(item.security_quantity) }}</strong>
+            </span>
+
+            <span *ngIf="item.remaining_quantity !== undefined">
+              Reste lot
+              <strong>{{ formatQte(item.remaining_quantity) }}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination-box" *ngIf="pagination?.last_page > 1">
+        <button
+          [disabled]="pagination.current_page <= 1"
+          (click)="loadDetails(pagination.current_page - 1)"
+        >
+          Précédent
+        </button>
+
+        <span>
+          Page {{ pagination.current_page }} / {{ pagination.last_page }}
+        </span>
+
+        <button
+          [disabled]="pagination.current_page >= pagination.last_page"
+          (click)="loadDetails(pagination.current_page + 1)"
+        >
+          Suivant
+        </button>
+      </div>
+    </div>
+  </div>
+</ion-content>
